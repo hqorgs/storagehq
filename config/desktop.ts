@@ -1,22 +1,35 @@
 import type { DesktopConfig } from '@stacksjs/types'
+import process from 'node:process'
+
+const envVars = typeof Bun !== 'undefined' ? Bun.env : process.env
 
 /**
- * The Mac app: the stx screens in resources/native, drawn by Craft's AppKit
- * host (no web view), with this project's API running inside the app.
- *
- * `agent: true` starts the routes on 127.0.0.1 when the app opens and points
- * the window at them: `routes/api.ts` (under /api) and the agent's own routes
- * in app/Desktop/Agent.ts. Only the app's own window can call them.
- *
- * `bun run dev:desktop` builds the screens and opens the app;
- * `bun run build:desktop` builds a signed `.app` in storage/framework/desktop/macos.
+ * StorageHQ native macOS desktop application (Craft AppKit + STX).
+ * Pure native AppKit host (zero WebView) with Finder drag-and-drop,
+ * local bucket credential discovery, and instant cdnhq.org link builder.
  */
 export default {
   macos: {
-    appName: "Storagehq",
-    bundleId: "com.example.storagehq",
+    appName: 'StorageHQ',
+    bundleId: 'org.storagehq.app',
+    teamId: envVars.APPLE_TEAM_ID || '3JJRNQW6B7',
+    version: envVars.MACOS_APP_VERSION || '1.0.0',
+    buildNumber: envVars.APPLE_BUILD_NUMBER || '1',
+    minimumSystemVersion: '13.0',
+    category: 'public.app-category.developer-tools',
+    url: envVars.STORAGEHQ_URL || 'https://storagehq.org',
     agent: true,
     nativeScreens: ['Main'],
-    window: { width: 1100, height: 720, minWidth: 720, minHeight: 480 },
+    urlSchemes: ['storagehq'],
+    window: {
+      width: 1300,
+      height: 820,
+      minWidth: 940,
+      minHeight: 600,
+      titlebarStyle: 'transparent',
+      trafficLights: [16, 16],
+    },
+    icon: 'resources/desktop/icon.png',
+    sandbox: true,
   },
 } satisfies DesktopConfig

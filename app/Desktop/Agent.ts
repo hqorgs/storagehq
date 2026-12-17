@@ -1,10 +1,14 @@
 import { response, route } from '@stacksjs/router'
+import { discoverLocalStorageSources } from './local-discovery'
 
-/**
- * Routes only the desktop app serves. They run inside the app, on 127.0.0.1,
- * next to everything in routes/ - which is mounted as `app/Routes.ts` says
- * (`routes/api.ts` under /api). These are not prefixed: write the full path.
- *
- * Whatever this file imports is compiled into the built app.
- */
-route.get('/api/desktop/status', () => response.json({ app: "Storagehq", ok: true }))
+route.get('/api/desktop/status', () => response.json({
+  app: 'StorageHQ',
+  cdnDomain: 'cdnhq.org',
+  ok: true,
+  host: 'craft-native-appkit',
+  sources: discoverLocalStorageSources().length,
+}))
+
+route.get('/api/desktop/discovery', () => response.json({
+  data: discoverLocalStorageSources(),
+}))

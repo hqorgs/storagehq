@@ -1,21 +1,226 @@
 <script client>
-// A native screen: AppKit views, not HTML. `fetch` with a relative URL goes
-// to the app's agent, which answers from app/Desktop/Agent.ts and routes/.
-const status = state('Starting...')
+interface BucketRecord {
+  id: string
+  name: string
+  alias: string
+  provider: string
+  region: string
+  objectCount: number
+  cdnEndpoint: string
+}
 
-onMount(async () => {
+interface MediaAsset {
+  id: string
+  bucketAlias: string
+  key: string
+  filename: string
+  mediaKind: string
+  mimeType: string
+  sizeBytes: number
+  width?: number
+  height?: number
+  codec?: string
+  dominantColor: string
+  scanStatus: string
+  optimizedUrl: string
+}
+
+const buckets = state<BucketRecord[]>([])
+const assets = state<MediaAsset[]>([])
+const selectedBucket = state<string>('all')
+const mediaFilter = state<string>('all')
+const query = state('')
+const selectedAssetId = state<string>('')
+const transformWidth = state<number>(1200)
+const transformFormat = state<string>('auto')
+const transformQuality = state<number>(82)
+const subdomainMode = state<boolean>(true)
+const localCount = state<number>(0)
+
+const visibleAssets = derived(() => {
+  const b = selectedBucket()
+  const k = mediaFilter()
+  const q = query().toLowerCase().trim()
+  return assets().filter((a) => {
+    if (b !== 'all' && a.bucketAlias !== b) return false
+    if (k !== 'all' && a.mediaKind !== k) return false
+    if (!q) return true
+    return a.filename.toLowerCase().includes(q) || a.key.toLowerCase().includes(q)
+  })
+})
+
+const activeAsset = derived(() => {
+  const list = visibleAssets()
+  return list.find(a => a.id === selectedAssetId()) || list[0] || null
+})
+
+const generatedCdnUrl = derived(() => {
+  const a = activeAsset()
+  if (!a) return ''
+  const base = subdomainMode()
+    ? `https://${a.bucketAlias}.cdnhq.org/${a.key}`
+    : `https://cdnhq.org/${a.bucketAlias}/${a.key}`
+  if (a.mediaKind === 'image') {
+    return `${base}?w=${transformWidth()}&fit=cover&f=${transformFormat()}&q=${transformQuality()}`
+  }
+  if (a.mediaKind === 'video') {
+    return `${base}?poster=1&at=3.5&w=${transformWidth()}&f=webp`
+  }
+  if (a.mediaKind === 'audio') {
+    return `${base}?waveform=1&samples=160&f=svg`
+  }
+  if (a.mediaKind === 'vector') {
+    return `${base}?optimize=1`
+  }
+  return base
+})
+
+function fmtSize(bytes: number): string {
+  if (bytes < 1024) return `${bytes} B`
+  if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KB`
+  return `${(bytes / (1024 * 1024)).toFixed(1)} MB`
+}
+
+async function refreshStorage(): Promise<void> {
   try {
-    const response = await fetch('/api/desktop/status')
-    const body = await response.json()
-    status.set(`${body.app} is running its own API on this Mac.`)
+    const [bRes, dRes] = await Promise.all([
+      fetch('/api/buckets'),
+      fetch('/api/desktop/discovery'),
+    ])
+    const bJson = await bRes.json()
+    const dJson = await dRes.json()
+    buckets.set(bJson.data?.buckets || [])
+    assets.set(bJson.data?.assets || [])
+    localCount.set((dJson.data || []).length)
+    if (!selectedAssetId() && bJson.data?.assets?.length) {
+      selectedAssetId.set(bJson.data.assets[0].id)
+    }
   }
   catch {
-    status.set('The agent did not answer. Is the app running from buddy dev:desktop?')
+    // Keep existing state
   }
+}
+
+onMount(() => {
+  refreshStorage()
 })
 </script>
 
-<View class="flex-1 flex-col gap-3 items-center justify-center p-8" testID="main">
-  <Text class="font-semibold text-[22px]" :text="'Storagehq'" />
-  <Text class="text-[13px]" style="color: secondaryLabel" :text="status()" testID="main-status" />
-</View>
+<SplitView class="flex-1" testID="storagehq-main">
+  <View class="flex-col gap-2 p-4 pt-11 w-[236px]" style="background: linear-gradient(180deg, #080C10 0%, #0E2233 55%, #184566 100%)">
+    <View class="flex-row items-center justify-between mb-3">
+      <Text class="font-bold text-[16px]" style="color: #E0F2FE" :text="'StorageHQ'" />
+      <Text class="px-2 py-0.5 font-mono text-[10px] rounded-full" style="background: #38BDF833; color: #7DD3FC" :text="'cdnhq.org'" />
+    </View>
+
+    <Pressable @press="selectedBucket.set('all')" class="px-3 py-2 rounded-lg" :style="selectedBucket() === 'all' ? 'background: #38BDF830' : 'background: transparent'">
+      <Text class="font-medium text-[13px]" style="color: #F1F4F8" :text="'All Buckets (' + buckets().length + ')'" />
+    </Pressable>
+
+    <ScrollView class="flex-1">
+      <View class="flex-col gap-1">
+        @foreach(buckets() as b)
+          <Pressable
+            @press="selectedBucket.set(b.alias)"
+            class="flex-col gap-0.5 px-3 py-2 rounded-lg"
+            :style="selectedBucket() === b.alias ? 'background: #38BDF82E' : 'background: transparent'"
+          >
+            <Text class="font-semibold text-[12px]" style="color: #F1F4F8" :text="b.name" />
+            <Text class="font-mono text-[10px]" style="color: #7DD3FC" :text="b.alias + '.cdnhq.org · ' + b.provider.toUpperCase()" />
+          </Pressable>
+        @endforeach
+      </View>
+    </ScrollView>
+
+    <View class="flex-col gap-1 pt-3">
+      <Text class="text-[11px]" style="color: #9AA3B2" :text="'Local creds detected: ' + localCount()" />
+      <Pressable @press="refreshStorage()" class="items-center mt-1 px-3 py-1.5 rounded-md" style="background: #0284C7">
+        <Text class="font-semibold text-[12px]" style="color: #FFFFFF" :text="'Sync Buckets'" />
+      </Pressable>
+    </View>
+  </View>
+
+  <View class="flex-1 flex-col gap-4 p-5" style="background: #0F1115">
+    <View class="flex-row gap-2 items-center">
+      <TextInput
+        class="flex-1 px-3 py-2 text-[13px] rounded-lg"
+        style="background: #181C23; color: #F1F4F8"
+        placeholder="Search media across S3, GCS, Hetzner, R2, B2..."
+        :value="query()"
+        @change="query.set($event)"
+      />
+      <Pressable @press="mediaFilter.set('all')" class="px-2.5 py-1.5 rounded-md" :style="mediaFilter() === 'all' ? 'background: #0284C7' : 'background: #1D222B'">
+        <Text class="font-semibold text-[11px]" style="color: #FFFFFF" :text="'All'" />
+      </Pressable>
+      <Pressable @press="mediaFilter.set('image')" class="px-2.5 py-1.5 rounded-md" :style="mediaFilter() === 'image' ? 'background: #0284C7' : 'background: #1D222B'">
+        <Text class="font-semibold text-[11px]" style="color: #E0F2FE" :text="'Images'" />
+      </Pressable>
+      <Pressable @press="mediaFilter.set('video')" class="px-2.5 py-1.5 rounded-md" :style="mediaFilter() === 'video' ? 'background: #0284C7' : 'background: #1D222B'">
+        <Text class="font-semibold text-[11px]" style="color: #E0F2FE" :text="'Video'" />
+      </Pressable>
+      <Pressable @press="mediaFilter.set('audio')" class="px-2.5 py-1.5 rounded-md" :style="mediaFilter() === 'audio' ? 'background: #0284C7' : 'background: #1D222B'">
+        <Text class="font-semibold text-[11px]" style="color: #E0F2FE" :text="'Audio'" />
+      </Pressable>
+    </View>
+
+    <ScrollView class="flex-1">
+      <View class="flex-col gap-2">
+        @foreach(visibleAssets() as a)
+          <Pressable
+            @press="selectedAssetId.set(a.id)"
+            class="flex-row items-center justify-between p-3.5 rounded-lg"
+            :style="activeAsset()?.id === a.id ? 'background: #0C293D' : 'background: #15181F'"
+          >
+            <View class="flex-row gap-3 items-center">
+              <View class="h-10 w-10 rounded-md" :style="'background: ' + a.dominantColor" />
+              <View class="flex-col gap-0.5">
+                <Text class="font-semibold text-[13px]" style="color: #F1F4F8" :text="a.filename" />
+                <Text class="font-mono text-[11px]" style="color: #9AA3B2" :text="a.bucketAlias + '.cdnhq.org · ' + a.mediaKind + ' · AV ' + a.scanStatus" />
+              </View>
+            </View>
+            <View class="flex-col gap-0.5 items-end">
+              <Text class="font-mono text-[12px]" style="color: #7DD3FC" :text="fmtSize(a.sizeBytes)" />
+              <Text class="font-mono text-[10px]" style="color: #9AA3B2" :text="a.width ? (a.width + 'x' + a.height) : (a.codec || a.mimeType)" />
+            </View>
+          </Pressable>
+        @endforeach
+      </View>
+    </ScrollView>
+  </View>
+
+  <View class="flex-col gap-4 p-5 w-[360px]" style="background: #13161B">
+    <Text class="font-mono text-[12px] uppercase" style="color: #38BDF8" :text="'cdnhq.org Transform Studio'" />
+    @if(activeAsset())
+      <View class="flex-col gap-3">
+        <View class="items-center justify-center h-32 rounded-lg" :style="'background: ' + activeAsset().dominantColor">
+          <Text class="font-semibold text-[13px]" style="color: #FFFFFF" :text="activeAsset().filename" />
+          <Text class="font-mono text-[11px]" style="color: #E0F2FE" :text="activeAsset().mimeType + ' · ' + fmtSize(activeAsset().sizeBytes)" />
+        </View>
+
+        <View class="flex-row gap-1.5">
+          <Pressable @press="transformWidth.set(320)" class="px-2.5 py-1 rounded-md" :style="transformWidth() === 320 ? 'background: #0284C7' : 'background: #1D222B'">
+            <Text class="font-mono text-[11px]" style="color: #FFFFFF" :text="'320w'" />
+          </Pressable>
+          <Pressable @press="transformWidth.set(640)" class="px-2.5 py-1 rounded-md" :style="transformWidth() === 640 ? 'background: #0284C7' : 'background: #1D222B'">
+            <Text class="font-mono text-[11px]" style="color: #FFFFFF" :text="'640w'" />
+          </Pressable>
+          <Pressable @press="transformWidth.set(1200)" class="px-2.5 py-1 rounded-md" :style="transformWidth() === 1200 ? 'background: #0284C7' : 'background: #1D222B'">
+            <Text class="font-mono text-[11px]" style="color: #FFFFFF" :text="'1200w'" />
+          </Pressable>
+          <Pressable @press="transformFormat.set(transformFormat() === 'auto' ? 'avif' : transformFormat() === 'avif' ? 'webp' : 'auto')" class="px-2.5 py-1 rounded-md" style="background: #1D222B">
+            <Text class="font-mono text-[11px]" style="color: #7DD3FC" :text="'f=' + transformFormat()" />
+          </Pressable>
+        </View>
+
+        <View class="flex-col gap-1 p-3 rounded-lg" style="background: #0A0B0D">
+          <Text class="font-mono text-[10px] uppercase" style="color: #9AA3B2" :text="'On-the-Fly URL (zero ffmpeg)'" />
+          <Text class="font-mono text-[11px]" style="color: #38BDF8" :text="generatedCdnUrl()" />
+        </View>
+
+        <Pressable @press="subdomainMode.set(!subdomainMode())" class="items-center px-3 py-2 rounded-md" style="background: #1D222B">
+          <Text class="font-mono text-[11px]" style="color: #E0F2FE" :text="subdomainMode() ? 'Mode: <alias>.cdnhq.org (Subdomain)' : 'Mode: cdnhq.org/<alias> (Path)'" />
+        </Pressable>
+      </View>
+    @endif
+  </View>
+</SplitView>
