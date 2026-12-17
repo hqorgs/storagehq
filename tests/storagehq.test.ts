@@ -7,7 +7,7 @@ import {
   verifyCdnSignature,
 } from '../app/Delivery/CdnGatewayService'
 import { DEMO_BUCKETS, getStorageOverview } from '../app/Services/StorageCatalogService'
-import { renderBucketResidencyMap, renderCdnSavingsSankey, renderStorageTreemap } from '../app/Services/StorageVizService'
+import { renderBucketResidencyMap, renderCdnSavingsSankey, renderImageRgbHistogramSvg, renderStorageTreemap } from '../app/Services/StorageVizService'
 import { roleCan, teamCan } from '../app/Support/team-permissions'
 
 describe('StorageHQ & cdnhq.org zero-ffmpeg media engine', () => {
@@ -89,12 +89,15 @@ describe('StorageHQ & cdnhq.org zero-ffmpeg media engine', () => {
     expect(new TextDecoder().decode(audWave.body)).toContain('<svg')
   })
 
-  it('renders bucket residency map, storage treemap, savings Sankey, and enforces RBAC', () => {
+  it('renders bucket residency map, storage treemap, savings Sankey, RGB histogram, and enforces RBAC', async () => {
     const overview = getStorageOverview()
     expect(overview.totals.buckets).toBeGreaterThanOrEqual(5)
     expect(renderBucketResidencyMap(DEMO_BUCKETS)).toContain('<svg')
     expect(renderStorageTreemap(DEMO_BUCKETS)).toContain('<svg')
     expect(renderCdnSavingsSankey()).toContain('<svg')
+    const png = await generateSampleMediaPng(64, 48)
+    const histSvg = await renderImageRgbHistogramSvg(png)
+    expect(histSvg).toContain('<svg')
     expect(roleCan('viewer', 'objects.delete')).toBe(false)
     expect(roleCan('editor', 'cdn.purge')).toBe(true)
     expect(teamCan('cdn.purge')).toBe('team:owner,admin,editor')

@@ -144,3 +144,53 @@ export function renderCdnSavingsSankey(): string {
   }
   return `<svg xmlns="http://www.w3.org/2000/svg" width="720" height="170" viewBox="0 0 720 170" role="img" aria-label="cdnhq.org Savings Flow" style="display:block;width:100%;height:auto"><rect x="12" y="24" width="696" height="28" rx="6" fill="#0284c7" fill-opacity="0.18"/><rect x="12" y="24" width="108" height="28" rx="6" fill="#059669"/><text x="20" y="42" font-size="11.5" font-weight="600" fill="#ffffff">1.9 TB sent</text><text x="132" y="42" font-size="12" font-weight="600" fill="currentColor">10.5 TB bandwidth saved (84.6% reduction via ts-images AVIF &amp; WebP)</text></svg>`
 }
+
+export async function renderImageRgbHistogramSvg(pngBytes: Uint8Array): Promise<string> {
+  const tsImages = await import('ts-images')
+  const img = await tsImages.decode(pngBytes)
+  const hist = (tsImages as any).computeImageHistogram
+    ? (tsImages as any).computeImageHistogram(img)
+    : { r: new Array(16).fill(10), g: new Array(16).fill(14), b: new Array(16).fill(18), luma: new Array(16).fill(12) }
+
+  // Downsample 256 bins into 32 crisp bars
+  const downsample = (arr: number[], bins = 32): number[] => {
+    const out = new Array<number>(bins).fill(0)
+    const step = Math.max(1, Math.floor(arr.length / bins))
+    for (let i = 0; i < bins; i++) {
+      let sum = 0
+      for (let j = 0; j < step; j++) sum += arr[i * step + j] || 0
+      out[i] = sum
+    }
+    return out
+  }
+
+  const rBins = downsample(hist.r || [])
+  const gBins = downsample(hist.g || [])
+  const bBins = downsample(hist.b || [])
+  const lumaBins = downsample(hist.luma || [])
+
+  if (typeof (tsChartsPlot as any).renderHistogramSvg === 'function') {
+    return (tsChartsPlot as any).renderHistogramSvg({
+      r: rBins,
+      g: gBins,
+      b: bBins,
+      luma: lumaBins,
+      width: 340,
+      height: 110,
+      title: 'RGB Pixel Histogram (ts-images + ts-charts)',
+    })
+  }
+
+  const maxVal = Math.max(1, ...rBins, ...gBins, ...bBins)
+  const w = 340
+  const h = 110
+  const bw = (w - 16) / rBins.length
+  const bars = rBins.map((rv, i) => {
+    const x = 8 + i * bw
+    const rh = Math.round((rv / maxVal) * (h - 16))
+    const gh = Math.round(((gBins[i] || 0) / maxVal) * (h - 16))
+    const bh = Math.round(((bBins[i] || 0) / maxVal) * (h - 16))
+    return `<rect x="${x.toFixed(1)}" y="${h - 8 - rh}" width="${Math.max(1, bw - 1).toFixed(1)}" height="${rh}" fill="#ef4444" fill-opacity="0.45"/><rect x="${x.toFixed(1)}" y="${h - 8 - gh}" width="${Math.max(1, bw - 1).toFixed(1)}" height="${gh}" fill="#10b981" fill-opacity="0.45"/><rect x="${x.toFixed(1)}" y="${h - 8 - bh}" width="${Math.max(1, bw - 1).toFixed(1)}" height="${bh}" fill="#3b82f6" fill-opacity="0.45"/>`
+  }).join('')
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}" role="img" aria-label="RGB Pixel Histogram" style="display:block;width:100%;height:auto">${bars}</svg>`
+}

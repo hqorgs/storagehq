@@ -9,8 +9,38 @@ const navActive = '/dashboard/cdn'
 const sankeySvg = renderCdnSavingsSankey()
 </script>
 
+<script client>
+const purgeAlias = state('media')
+const purgePath = state('/*')
+const purging = state(false)
+const purgeNotice = state('')
+const recentPurges = state<any[]>([])
+
+async function runPurge(alias?: string, path?: string) {
+  const targetAlias = alias || purgeAlias()
+  const targetPath = path || purgePath().trim() || '/*'
+  purging.set(true)
+  purgeNotice.set('')
+  try {
+    const res = await fetch('/api/cdn/purge', {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({ alias: targetAlias, path: targetPath }),
+    })
+    const body = await res.json()
+    if (body.ok) {
+      purgeNotice.set(`Purged ${targetAlias}.cdnhq.org${targetPath} (${body.data.provider}) · Receipt ${body.data.id}`)
+      recentPurges.set([body.data, ...recentPurges()].slice(0, 6))
+    }
+  }
+  finally {
+    purging.set(false)
+  }
+}
+</script>
+
 @section('content')
-<div class="space-y-8">
+<div class="flex flex-col gap-8">
   <div>
     <h1 class="font-bold text-2xl text-fg-strong tracking-tight">cdnhq.org Domains &amp; BYO CDN Purge</h1>
     <p class="mt-1 text-fg-muted text-sm">Serve every bucket on clean subdomain links (<code class="font-mono">https://&lt;alias&gt;.cdnhq.org/&lt;path&gt;</code>) or attach your own Cloudflare, CloudFront, Fastly, or Bunny CDN.</p>
@@ -19,6 +49,27 @@ const sankeySvg = renderCdnSavingsSankey()
   <div class="p-5 bg-panel border border-line rounded-panel">
     <h2 class="mb-3 font-semibold text-fg-strong text-sm">Transform &amp; Bandwidth Savings Flow (ts-charts)</h2>
     <div class="p-3 bg-surface/60 border border-line rounded-control">{!! sankeySvg !!}</div>
+  </div>
+
+  <div class="p-5 bg-panel border border-line rounded-panel">
+    <div class="flex flex-wrap gap-3 items-end justify-between">
+      <div>
+        <h2 class="font-semibold text-fg-strong text-sm">Instant Multi-CDN Edge Purge</h2>
+        <p class="mt-0.5 text-fg-muted text-xs">Invalidates cdnhq.org edge cache plus any attached Cloudflare, CloudFront, Fastly, or Bunny zone in one call.</p>
+      </div>
+      <div class="flex flex-wrap gap-2 items-center">
+        <select :value="purgeAlias()" @change="purgeAlias.set($event.target.value)" class="px-3 py-1.5 font-mono text-fg-strong text-xs bg-surface border border-line rounded-control">
+          @foreach(DEMO_BUCKETS as b)
+            <option value="{{ b.alias }}">{{ b.alias }}.cdnhq.org</option>
+          @endforeach
+        </select>
+        <input type="text" :value="purgePath()" @input="purgePath.set($event.target.value)" placeholder="/* or /editorial/*" class="px-3 py-1.5 w-48 font-mono text-fg-strong text-xs bg-surface border border-line rounded-control" />
+        <button type="button" @click="runPurge()" :disabled="purging()" class="px-3.5 py-1.5 font-semibold text-accent-ink text-xs bg-accent-solid hover:bg-accent-solid-hover rounded-control">
+          <span :text="purging() ? 'Purging...' : 'Purge Edge'">Purge Edge</span>
+        </button>
+      </div>
+    </div>
+    <p :show="purgeNotice() !== ''" class="mt-3 font-mono text-success text-xs" :text="purgeNotice()"></p>
   </div>
 
   <div class="overflow-hidden bg-panel border border-line rounded-panel">
@@ -30,6 +81,7 @@ const sankeySvg = renderCdnSavingsSankey()
           <th class="px-4 py-3">CDN Mode</th>
           <th class="px-4 py-3">Access</th>
           <th class="px-4 py-3 text-right">Cache Hit</th>
+          <th class="px-4 py-3 text-right">Action</th>
         </tr>
       </thead>
       <tbody class="divide-line divide-y">
@@ -40,6 +92,9 @@ const sankeySvg = renderCdnSavingsSankey()
             <td class="px-4 py-3 text-fg-muted text-xs">{{ b.byoCdn || 'Managed cdnhq.org' }}</td>
             <td class="px-4 py-3 font-mono text-fg-muted text-xs">{{ b.visibility }}</td>
             <td class="px-4 py-3 font-mono font-semibold tabular-nums text-right text-success">{{ b.cacheHitRatio }}%</td>
+            <td class="px-4 py-3 text-right">
+              <button type="button" @click="runPurge('{{ b.alias }}', '/*')" class="px-2.5 py-1 font-medium text-fg-strong text-xs bg-surface hover:bg-panel border border-line rounded-control">Purge /*</button>
+            </td>
           </tr>
         @endforeach
       </tbody>

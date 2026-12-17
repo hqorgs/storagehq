@@ -2,7 +2,7 @@
 
 <script server>
 import { formatBytes } from '../../../app/Billing/limits'
-import { DEMO_ASSETS } from '../../../app/Services/StorageCatalogService'
+import { DEMO_ASSETS, DEMO_BUCKETS } from '../../../app/Services/StorageCatalogService'
 
 const pageTitle = 'Media Studio'
 const navActive = '/dashboard/media'
@@ -10,23 +10,223 @@ const assets = DEMO_ASSETS.map(a => ({
   ...a,
   sizeLabel: formatBytes(a.sizeBytes),
 }))
+const initialAssetsJson = JSON.stringify(assets)
+</script>
+
+<script client>
+const allAssets = state<any[]>([])
+const kindFilter = state('all')
+const bucketFilter = state('all')
+const search = state('')
+const viewMode = state<'grid' | 'table'>('grid')
+const selectedId = state('')
+const widthPx = state(800)
+const formatOpt = state('auto')
+const qualityOpt = state(82)
+const focusX = state(0.5)
+const focusY = state(0.45)
+const grayscale = state(false)
+const blur = state(false)
+const subdomainMode = state(true)
+const signedUrl = state('')
+const copyNotice = state('')
+
+onMount(() => {
+  try {
+    const el = useRef('assetsData')
+    if (el && el.textContent) allAssets.set(JSON.parse(el.textContent))
+  }
+  catch {
+    // fallback
+  }
+})
+
+const selectedAsset = derived(() => allAssets().find(a => a.id === selectedId()) || null)
+
+const livePreviewSrc = derived(() => {
+  const a = selectedAsset()
+  if (!a) return ''
+  const qs = new URLSearchParams()
+  qs.set('w', String(widthPx()))
+  qs.set('h', String(Math.round(widthPx() * 0.62)))
+  qs.set('fit', 'cover')
+  qs.set('focus', `${focusX().toFixed(2)},${focusY().toFixed(2)}`)
+  qs.set('f', a.mediaKind === 'vector' ? 'svg' : 'png')
+  if (grayscale()) qs.set('grayscale', '1')
+  if (blur()) qs.set('blur', '6')
+  if (a.mediaKind === 'audio' || a.mediaKind === 'video') {
+    return `/api/cdn/${a.bucketAlias}/${a.key}?waveform=1&samples=120&f=svg`
+  }
+  return `/api/cdn/${a.bucketAlias}/${a.key}?${qs.toString()}`
+})
+
+const cdnPublicUrl = derived(() => {
+  const a = selectedAsset()
+  if (!a) return ''
+  const base = subdomainMode()
+    ? `https://${a.bucketAlias}.cdnhq.org/${a.key}`
+    : `https://cdnhq.org/${a.bucketAlias}/${a.key}`
+  if (a.mediaKind === 'image') {
+    return `${base}?w=${widthPx()}&fit=cover&focus=${focusX().toFixed(2)},${focusY().toFixed(2)}&f=${formatOpt()}&q=${qualityOpt()}${grayscale() ? '&grayscale=1' : ''}${blur() ? '&blur=6' : ''}`
+  }
+  if (a.mediaKind === 'video') return `${base}?poster=1&at=3.5&w=${widthPx()}&f=webp`
+  if (a.mediaKind === 'audio') return `${base}?waveform=1&samples=160&f=svg`
+  return base
+})
+
+function openStudio(id: string) {
+  selectedId.set(selectedId() === id ? '' : id)
+  signedUrl.set('')
+}
+
+function pickFocalPoint(e: MouseEvent) {
+  const target = e.currentTarget as HTMLElement | null
+  if (!target) return
+  const rect = target.getBoundingClientRect()
+  const fx = Math.max(0.05, Math.min(0.95, (e.clientX - rect.left) / Math.max(1, rect.width)))
+  const fy = Math.max(0.05, Math.min(0.95, (e.clientY - rect.top) / Math.max(1, rect.height)))
+  focusX.set(Math.round(fx * 100) / 100)
+  focusY.set(Math.round(fy * 100) / 100)
+}
+
+async function copySnippet(text: string, label: string) {
+  try {
+    await navigator.clipboard.writeText(text)
+    copyNotice.set(`Copied ${label}`)
+    setTimeout(() => copyNotice.set(''), 2200)
+  }
+  catch {
+    copyNotice.set(label)
+  }
+}
+
+async function signCurrentUrl() {
+  const a = selectedAsset()
+  if (!a) return
+  const res = await fetch('/api/sign-url', {
+    method: 'POST',
+    headers: { 'content-type': 'application/json' },
+    body: JSON.stringify({
+      alias: a.bucketAlias,
+      key: a.key,
+      subdomain: subdomainMode(),
+      params: { w: widthPx(), f: formatOpt(), q: qualityOpt() },
+    }),
+  })
+  const data = await res.json()
+  if (data.url) {
+    signedUrl.set(data.url)
+    await copySnippet(data.url, 'HMAC-signed URL')
+  }
+}
 </script>
 
 @section('content')
-<div class="space-y-8">
+<div class="flex flex-col gap-6">
+  <script type="application/json" ref="assetsData">{!! initialAssetsJson !!}</script>
+
   <div class="flex flex-wrap gap-4 items-end justify-between">
     <div>
-      <h1 class="font-bold text-2xl text-fg-strong tracking-tight">Media Studio &amp; Asset Gallery</h1>
-      <p class="mt-1 text-fg-muted text-sm">Rich previews for images, videos, audio waveforms, SVGs, and variable fonts with instant cdnhq.org transform URLs.</p>
+      <h1 class="font-bold text-2xl text-fg-strong tracking-tight">Media Studio &amp; Live QuickLook</h1>
+      <p class="mt-1 text-fg-muted text-sm">Click any asset to inspect live zero-ffmpeg transforms, pick a focal point, view its RGB histogram, and copy cdnhq.org URLs.</p>
     </div>
-    <a href="/tools/image-optimizer" class="inline-flex gap-1.5 items-center px-3.5 py-2 font-semibold text-accent-ink text-xs bg-accent-solid hover:bg-accent-solid-hover rounded-control">
-      <i class="h-4 w-4 i-hugeicons-magic-wand-01"></i> Open Transform Studio
-    </a>
+    <div class="flex gap-2 items-center">
+      <button type="button" @click="viewMode.set('grid')" class="px-3 py-1.5 font-medium text-xs border rounded-control" :class="viewMode() === 'grid' ? 'bg-accent-soft text-accent-soft-ink border-accent/40' : 'bg-panel text-fg-muted border-line'">Grid</button>
+      <button type="button" @click="viewMode.set('table')" class="px-3 py-1.5 font-medium text-xs border rounded-control" :class="viewMode() === 'table' ? 'bg-accent-soft text-accent-soft-ink border-accent/40' : 'bg-panel text-fg-muted border-line'">Table</button>
+      <a href="/tools/image-optimizer" class="inline-flex gap-1.5 items-center px-3.5 py-1.5 font-semibold text-accent-ink text-xs bg-accent-solid hover:bg-accent-solid-hover rounded-control">
+        <i class="h-4 w-4 i-hugeicons-magic-wand-01"></i> Public Optimizer
+      </a>
+    </div>
   </div>
 
-  <div class="grid gap-5 grid-cols-1 md:grid-cols-2 lg:grid-cols-3">
+  <div class="flex flex-wrap gap-3 items-center justify-between p-4 bg-panel border border-line rounded-panel">
+    <div class="flex flex-wrap gap-1.5 items-center">
+      <button type="button" @click="kindFilter.set('all')" class="px-2.5 py-1 font-medium text-xs border rounded-control" :class="kindFilter() === 'all' ? 'bg-accent-soft text-accent-soft-ink border-accent/40' : 'bg-surface text-fg-muted border-line'">All Media</button>
+      <button type="button" @click="kindFilter.set('image')" class="px-2.5 py-1 font-medium text-xs border rounded-control" :class="kindFilter() === 'image' ? 'bg-accent-soft text-accent-soft-ink border-accent/40' : 'bg-surface text-fg-muted border-line'">Images</button>
+      <button type="button" @click="kindFilter.set('video')" class="px-2.5 py-1 font-medium text-xs border rounded-control" :class="kindFilter() === 'video' ? 'bg-accent-soft text-accent-soft-ink border-accent/40' : 'bg-surface text-fg-muted border-line'">Video</button>
+      <button type="button" @click="kindFilter.set('audio')" class="px-2.5 py-1 font-medium text-xs border rounded-control" :class="kindFilter() === 'audio' ? 'bg-accent-soft text-accent-soft-ink border-accent/40' : 'bg-surface text-fg-muted border-line'">Audio</button>
+      <button type="button" @click="kindFilter.set('vector')" class="px-2.5 py-1 font-medium text-xs border rounded-control" :class="kindFilter() === 'vector' ? 'bg-accent-soft text-accent-soft-ink border-accent/40' : 'bg-surface text-fg-muted border-line'">Vectors</button>
+    </div>
+    <div class="flex flex-wrap gap-2 items-center">
+      <select :value="bucketFilter()" @change="bucketFilter.set($event.target.value)" class="px-2.5 py-1.5 font-mono text-fg-strong text-xs bg-surface border border-line rounded-control">
+        <option value="all">All buckets</option>
+        @foreach(DEMO_BUCKETS as b)
+          <option value="{{ b.alias }}">{{ b.alias }}.cdnhq.org</option>
+        @endforeach
+      </select>
+      <input type="search" placeholder="Search filename or key..." :value="search()" @input="search.set($event.target.value)" class="px-3 py-1.5 w-56 text-fg-strong text-xs bg-surface border border-line rounded-control" />
+    </div>
+  </div>
+
+  <div :show="selectedAsset() !== null" class="p-6 bg-panel border border-accent/40 rounded-panel">
+    <template :if="selectedAsset()">
+      <div class="flex items-center justify-between mb-4">
+        <div>
+          <h2 class="font-semibold text-base text-fg-strong" :text="`Live Transform Studio · ${selectedAsset().filename}`"></h2>
+          <p class="font-mono text-fg-muted text-xs" :text="`${selectedAsset().bucketAlias}.cdnhq.org/${selectedAsset().key} · ${selectedAsset().sizeLabel} · AV ${selectedAsset().scanStatus}`"></p>
+        </div>
+        <button type="button" @click="selectedId.set('')" class="px-2.5 py-1 text-fg-muted text-xs bg-surface border border-line rounded-control">Close Studio</button>
+      </div>
+      <div class="grid gap-6 grid-cols-1 lg:grid-cols-12">
+        <div class="flex flex-col gap-3 lg:col-span-6">
+          <div @click="pickFocalPoint($event)" class="flex overflow-hidden relative items-center justify-center min-h-[220px] bg-surface border border-line rounded-control cursor-crosshair">
+            <img :src="livePreviewSrc()" :alt="selectedAsset().filename" class="object-contain max-h-64 w-full" />
+            <span class="absolute -ml-2.5 -mt-2.5 h-5 w-5 border-2 border-white rounded-full shadow pointer-events-none" :style="`left: ${focusX() * 100}%; top: ${focusY() * 100}%; background: rgba(2,132,199,0.5)`"></span>
+            <span class="absolute bottom-2 left-2 px-2 py-0.5 font-mono text-[10px] text-white bg-black/60 rounded">Click to set ?focus={{ focusX() }},{{ focusY() }}</span>
+          </div>
+          <div class="p-3 bg-surface border border-line rounded-control">
+            <p class="mb-1.5 font-mono text-[11px] text-fg-muted">Live RGB Histogram (ts-images + ts-charts)</p>
+            <img :src="`/api/assets/${selectedAsset().id}/histogram`" alt="RGB Histogram" class="object-contain h-24 w-full" />
+          </div>
+        </div>
+        <div class="flex flex-col gap-4 lg:col-span-6">
+          <div class="grid gap-3 grid-cols-2">
+            <div>
+              <label class="block mb-1 text-fg-muted text-xs">Width (`w`): <strong class="font-mono text-fg-strong" :text="`${widthPx()}px`"></strong></label>
+              <input type="range" min="160" max="1920" step="40" :value="widthPx()" @input="widthPx.set(Number($event.target.value))" class="w-full" />
+            </div>
+            <div>
+              <label class="block mb-1 text-fg-muted text-xs">Quality (`q`): <strong class="font-mono text-fg-strong" :text="qualityOpt()"></strong></label>
+              <input type="range" min="40" max="100" step="2" :value="qualityOpt()" @input="qualityOpt.set(Number($event.target.value))" class="w-full" />
+            </div>
+          </div>
+          <div class="flex flex-wrap gap-2 items-center">
+            <select :value="formatOpt()" @change="formatOpt.set($event.target.value)" class="px-2.5 py-1.5 font-mono text-fg-strong text-xs bg-surface border border-line rounded-control">
+              <option value="auto">f=auto (AVIF/WebP)</option>
+              <option value="avif">f=avif (ts-avif)</option>
+              <option value="webp">f=webp (ts-webp)</option>
+              <option value="jpeg">f=jpeg (ts-jpeg)</option>
+              <option value="png">f=png (ts-png)</option>
+            </select>
+            <label class="inline-flex gap-1.5 items-center px-2.5 py-1.5 text-xs bg-surface border border-line rounded-control cursor-pointer">
+              <input type="checkbox" :checked="grayscale()" @change="grayscale.set($event.target.checked)" /> Grayscale
+            </label>
+            <label class="inline-flex gap-1.5 items-center px-2.5 py-1.5 text-xs bg-surface border border-line rounded-control cursor-pointer">
+              <input type="checkbox" :checked="blur()" @change="blur.set($event.target.checked)" /> Blur
+            </label>
+            <label class="inline-flex gap-1.5 items-center px-2.5 py-1.5 text-xs bg-surface border border-line rounded-control cursor-pointer">
+              <input type="checkbox" :checked="subdomainMode()" @change="subdomainMode.set($event.target.checked)" /> Subdomain URL
+            </label>
+          </div>
+          <div class="p-3 break-all font-mono text-accent text-xs bg-surface border border-line rounded-control" :text="signedUrl() || cdnPublicUrl()"></div>
+          <div class="flex flex-wrap gap-2 items-center">
+            <button type="button" @click="copySnippet(signedUrl() || cdnPublicUrl(), 'cdnhq.org URL')" class="px-3 py-1.5 font-semibold text-accent-ink text-xs bg-accent-solid hover:bg-accent-solid-hover rounded-control">Copy cdnhq.org URL</button>
+            <button type="button" @click="copySnippet(`<picture><source srcset=&quot;${cdnPublicUrl()}&quot; type=&quot;image/avif&quot; /><img src=&quot;${cdnPublicUrl()}&quot; loading=&quot;lazy&quot; alt=&quot;${selectedAsset().filename}&quot; /></picture>`, '<picture> snippet')" class="px-3 py-1.5 font-medium text-fg-strong text-xs bg-surface hover:bg-panel border border-line rounded-control">Copy &lt;picture&gt;</button>
+            <button type="button" @click="signCurrentUrl()" class="px-3 py-1.5 font-medium text-fg-strong text-xs bg-surface hover:bg-panel border border-line rounded-control">Generate HMAC Signed URL</button>
+            <span :show="copyNotice() !== ''" class="font-medium text-success text-xs" :text="copyNotice()"></span>
+          </div>
+        </div>
+      </div>
+    </template>
+  </div>
+
+  <div :show="viewMode() === 'grid'" class="grid gap-5 grid-cols-1 md:grid-cols-2 lg:grid-cols-3">
     @foreach(assets as asset)
-      <article class="flex overflow-hidden flex-col bg-panel border border-line rounded-panel">
+      <article
+        @click="openStudio('{{ asset.id }}')"
+        :show="(kindFilter() === 'all' || kindFilter() === '{{ asset.mediaKind }}') && (bucketFilter() === 'all' || bucketFilter() === '{{ asset.bucketAlias }}') && (!search().trim() || '{{ asset.filename }} {{ asset.key }} {{ asset.bucketAlias }}'.toLowerCase().includes(search().trim().toLowerCase()))"
+        class="flex overflow-hidden flex-col bg-panel border border-line rounded-panel hover:border-accent/50 transition-colors cursor-pointer"
+      >
         <div class="flex relative items-center justify-center h-44" style="background: {{ asset.dominantColor }};">
           <span class="absolute left-3 top-3 px-2 py-0.5 font-mono text-[11px] text-white uppercase bg-black/55 rounded-pill backdrop-blur">{{ asset.mediaKind }}</span>
           <span class="absolute right-3 top-3 px-2 py-0.5 font-mono text-[11px] text-emerald-200 bg-emerald-500/20 border border-emerald-400/30 rounded-pill">AV: {{ asset.scanStatus }}</span>
@@ -46,6 +246,36 @@ const assets = DEMO_ASSETS.map(a => ({
         </div>
       </article>
     @endforeach
+  </div>
+
+  <div :show="viewMode() === 'table'" class="overflow-hidden bg-panel border border-line rounded-panel">
+    <table class="w-full text-left text-sm">
+      <thead class="text-fg-muted text-xs tracking-wider uppercase bg-surface border-b border-line">
+        <tr>
+          <th class="px-4 py-3">Asset</th>
+          <th class="px-4 py-3">Bucket</th>
+          <th class="px-4 py-3">Type</th>
+          <th class="px-4 py-3">Size</th>
+          <th class="px-4 py-3 text-right">Action</th>
+        </tr>
+      </thead>
+      <tbody class="divide-line divide-y">
+        @foreach(assets as asset)
+          <tr
+            :show="(kindFilter() === 'all' || kindFilter() === '{{ asset.mediaKind }}') && (bucketFilter() === 'all' || bucketFilter() === '{{ asset.bucketAlias }}') && (!search().trim() || '{{ asset.filename }} {{ asset.key }} {{ asset.bucketAlias }}'.toLowerCase().includes(search().trim().toLowerCase()))"
+            class="hover:bg-surface/60"
+          >
+            <td class="px-4 py-3 font-medium text-fg-strong">{{ asset.filename }}</td>
+            <td class="px-4 py-3 font-mono text-accent text-xs">{{ asset.bucketAlias }}.cdnhq.org</td>
+            <td class="px-4 py-3 font-mono text-fg-muted text-xs">{{ asset.mimeType }}</td>
+            <td class="px-4 py-3 font-mono tabular-nums text-fg-muted text-xs">{{ asset.sizeLabel }}</td>
+            <td class="px-4 py-3 text-right">
+              <button type="button" @click="openStudio('{{ asset.id }}')" class="px-2.5 py-1 font-semibold text-accent text-xs hover:underline">Inspect &rarr;</button>
+            </td>
+          </tr>
+        @endforeach
+      </tbody>
+    </table>
   </div>
 </div>
 @endsection
