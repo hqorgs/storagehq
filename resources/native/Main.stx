@@ -52,6 +52,13 @@ const subdomainMode = state<boolean>(true)
 const signedUrl = state<string>('')
 const toastText = state<string>('')
 
+function readInput(ev: any): string {
+  if (typeof ev === 'string') return ev
+  if (ev && typeof ev.value === 'string') return ev.value
+  if (ev && ev.target && typeof ev.target.value === 'string') return ev.target.value
+  return ''
+}
+
 function showToast(msg: string): void {
   toastText.set(msg)
   setTimeout(() => {
@@ -185,227 +192,231 @@ onMount(() => {
 })
 </script>
 
-<SplitView class="flex-1" testID="storagehq-main">
-  <View class="flex-col gap-2 p-4 pt-11 w-[244px]" style="background: linear-gradient(180deg, #080C10 0%, #0E2233 55%, #184566 100%)">
-    <View class="flex-row items-center justify-between mb-2">
-      <Text class="font-bold text-[16px]" style="color: #E0F2FE" :text="'StorageHQ'" />
-      <Text class="px-2 py-0.5 font-mono text-[10px] rounded-full" style="background: #38BDF833; color: #7DD3FC" :text="'cdnhq.org'" />
-    </View>
+<View
+  class="flex-1 flex-row"
+  style="gradient-direction: to-br; gradient-from: #080C10; gradient-via: #0E2233; gradient-to: #184566"
+  testID="storagehq-main"
+>
+  <View class="flex-col justify-between shrink-0 pb-[14px] pt-[46px] px-[12px] w-[236px]">
+    <View class="flex-col gap-[6px]">
+      <View class="flex-row items-center justify-between mb-[6px] px-[8px]">
+        <View class="flex-row gap-[8px] items-center">
+          <Icon symbol="externaldrive.connected.to.line.below.fill" class="h-[15px] w-[15px]" style="color: #38BDF8" />
+          <Text class="font-bold text-[15px]" style="color: #E0F2FE" :text="'StorageHQ'" />
+        </View>
+        <View class="px-[7px] py-[2px] rounded-full" style="background-color: #38BDF833">
+          <Text class="font-semibold text-[10px]" style="color: #7DD3FC" :text="'cdnhq.org'" />
+        </View>
+      </View>
 
-    <View class="flex-col gap-1 mb-2">
-      <Pressable @press="activeTab.set('gallery')" class="px-3 py-2 rounded-lg" :style="activeTab() === 'gallery' ? 'background: #38BDF830' : 'background: transparent'">
-        <Text class="font-medium text-[13px]" style="color: #F1F4F8" :text="'Media Gallery (' + assets().length + ')'" />
+      <Pressable @click="activeTab.set('gallery')" class="flex-row gap-[8px] items-center px-[10px] h-[34px] rounded-[8px]" :style="activeTab() === 'gallery' ? 'background-color: #38BDF830' : 'background-color: transparent'">
+        <Icon symbol="photo.on.rectangle.angled" class="h-[13px] w-[13px]" style="color: #7DD3FC" />
+        <Text class="font-medium text-[12px]" style="color: #F1F4F8" :text="'Media Gallery (' + assets().length + ')'" />
       </Pressable>
-      <Pressable @press="activeTab.set('buckets')" class="px-3 py-2 rounded-lg" :style="activeTab() === 'buckets' ? 'background: #38BDF830' : 'background: transparent'">
-        <Text class="font-medium text-[13px]" style="color: #F1F4F8" :text="'All Buckets (' + buckets().length + ')'" />
+      <Pressable @click="activeTab.set('buckets')" class="flex-row gap-[8px] items-center px-[10px] h-[34px] rounded-[8px]" :style="activeTab() === 'buckets' ? 'background-color: #38BDF830' : 'background-color: transparent'">
+        <Icon symbol="tray.full.fill" class="h-[13px] w-[13px]" style="color: #7DD3FC" />
+        <Text class="font-medium text-[12px]" style="color: #F1F4F8" :text="'All Buckets (' + buckets().length + ')'" />
       </Pressable>
-      <Pressable @press="activeTab.set('cdn')" class="px-3 py-2 rounded-lg" :style="activeTab() === 'cdn' ? 'background: #38BDF830' : 'background: transparent'">
-        <Text class="font-medium text-[13px]" style="color: #F1F4F8" :text="'cdnhq.org & CDNs'" />
+      <Pressable @click="activeTab.set('cdn')" class="flex-row gap-[8px] items-center px-[10px] h-[34px] rounded-[8px]" :style="activeTab() === 'cdn' ? 'background-color: #38BDF830' : 'background-color: transparent'">
+        <Icon symbol="globe" class="h-[13px] w-[13px]" style="color: #7DD3FC" />
+        <Text class="font-medium text-[12px]" style="color: #F1F4F8" :text="'cdnhq.org & CDNs'" />
       </Pressable>
-      <Pressable @press="activeTab.set('creds')" class="px-3 py-2 rounded-lg" :style="activeTab() === 'creds' ? 'background: #38BDF830' : 'background: transparent'">
-        <Text class="font-medium text-[13px]" style="color: #F1F4F8" :text="'Local Creds (' + localSources().length + ')'" />
+      <Pressable @click="activeTab.set('creds')" class="flex-row gap-[8px] items-center px-[10px] h-[34px] rounded-[8px]" :style="activeTab() === 'creds' ? 'background-color: #38BDF830' : 'background-color: transparent'">
+        <Icon symbol="key.fill" class="h-[13px] w-[13px]" style="color: #7DD3FC" />
+        <Text class="font-medium text-[12px]" style="color: #F1F4F8" :text="'Local Creds (' + localSources().length + ')'" />
       </Pressable>
-    </View>
 
-    <Text class="px-3 font-mono text-[10px] uppercase" style="color: #7DD3FC" :text="'Bucket Filter'" />
-    <ScrollView class="flex-1">
-      <View class="flex-col gap-1">
-        <Pressable @press="selectedBucket.set('all'); activeTab.set('gallery')" class="px-3 py-1.5 rounded-lg" :style="selectedBucket() === 'all' ? 'background: #38BDF824' : 'background: transparent'">
-          <Text class="text-[12px]" style="color: #E0F2FE" :text="'All Buckets'" />
-        </Pressable>
-        @foreach(buckets() as b)
+      <View class="my-[6px] h-[1px]" style="background-color: #ffffff1f" />
+      <Text class="px-[10px] font-semibold text-[10px]" style="color: #7DD3FC" :text="'BUCKETS'" />
+      <ScrollView class="h-[260px]">
+        <View class="flex-col gap-[4px]">
+          <Pressable @click="selectedBucket.set('all'); activeTab.set('gallery')" class="px-[10px] py-[6px] rounded-[7px]" :style="selectedBucket() === 'all' ? 'background-color: #38BDF824' : 'background-color: transparent'">
+            <Text class="text-[12px]" style="color: #E0F2FE" :text="'All Buckets'" />
+          </Pressable>
           <Pressable
-            @press="selectedBucket.set(b.alias); activeTab.set('gallery')"
-            class="flex-col gap-0.5 px-3 py-2 rounded-lg"
-            :style="selectedBucket() === b.alias ? 'background: #38BDF82E' : 'background: transparent'"
+            :for="b in buckets()"
+            :key="b.id"
+            @click="selectedBucket.set(b.alias); activeTab.set('gallery')"
+            class="flex-col gap-[2px] px-[10px] py-[7px] rounded-[7px]"
+            :style="selectedBucket() === b.alias ? 'background-color: #38BDF82E' : 'background-color: transparent'"
           >
             <Text class="font-semibold text-[12px]" style="color: #F1F4F8" :text="b.name" />
-            <Text class="font-mono text-[10px]" style="color: #7DD3FC" :text="b.alias + '.cdnhq.org · ' + b.provider.toUpperCase()" />
+            <Text class="text-[10px]" style="color: #7DD3FC" :text="b.alias + '.cdnhq.org · ' + b.provider.toUpperCase()" />
           </Pressable>
-        @endforeach
-      </View>
-    </ScrollView>
+        </View>
+      </ScrollView>
+    </View>
 
-    <View class="flex-col gap-1 pt-3">
-      <Text class="font-mono text-[10px]" style="color: #9AA3B2" :text="'v1.0.0-rc.1 · Zero FFmpeg'" />
-      <Pressable @press="refreshStorage()" class="items-center mt-1 px-3 py-1.5 rounded-md" style="background: #0284C7">
+    <View class="flex-col gap-[6px]">
+      <Text class="px-[6px] text-[10px]" style="color: #9AA3B2" :text="'v1.0.0-rc.1 · Zero FFmpeg'" />
+      <Pressable @click="refreshStorage()" class="items-center justify-center h-[32px] rounded-[8px]" style="background-color: #0284C7">
         <Text class="font-semibold text-[12px]" style="color: #FFFFFF" :text="'Sync Buckets'" />
       </Pressable>
     </View>
   </View>
 
-  <View class="flex-1 flex-col gap-4 p-5" style="background: #0F1115">
-    @if(toastText() !== '')
-      <View class="px-3 py-2 rounded-lg" style="background: #0C4A6E">
-        <Text class="font-mono text-[12px]" style="color: #E0F2FE" :text="toastText()" />
-      </View>
-    @endif
+  <View class="flex-1 flex-col gap-[12px] m-[10px] p-[20px] rounded-[14px]" style="background-color: #0F1115">
+    <View :if="toastText() !== ''" class="px-[12px] py-[8px] rounded-[8px]" style="background-color: #0C4A6E">
+      <Text class="font-medium text-[12px]" style="color: #E0F2FE" :text="toastText()" />
+    </View>
 
-    @if(activeTab() === 'gallery')
-      <View class="flex-row gap-2 items-center">
-        <TextInput
-          class="flex-1 px-3 py-2 text-[13px] rounded-lg"
-          style="background: #181C23; color: #F1F4F8"
-          placeholder="Search media across S3, GCS, Hetzner, R2, B2..."
-          :value="query()"
-          @change="query.set($event)"
-        />
-        <Pressable @press="mediaFilter.set('all')" class="px-2.5 py-1.5 rounded-md" :style="mediaFilter() === 'all' ? 'background: #0284C7' : 'background: #1D222B'">
+    <View :if="activeTab() === 'gallery'" class="flex-1 flex-col gap-[10px]">
+      <View class="flex-row gap-[8px] items-center">
+        <View class="flex-1 flex-row gap-[6px] items-center px-[10px] h-[34px] rounded-[8px]" style="background-color: #181C23">
+          <Icon symbol="magnifyingglass" class="h-[12px] w-[12px]" style="color: #9AA3B2" />
+          <TextInput
+            class="flex-1 h-[22px] text-[12px]"
+            style="color: #F1F4F8"
+            :bordered="false"
+            placeholder="Search media across S3, GCS, Hetzner, R2, B2..."
+            :value="query()"
+            @input="query.set(readInput($event))"
+          />
+        </View>
+        <Pressable @click="mediaFilter.set('all')" class="px-[10px] py-[7px] rounded-[7px]" :style="mediaFilter() === 'all' ? 'background-color: #0284C7' : 'background-color: #1D222B'">
           <Text class="font-semibold text-[11px]" style="color: #FFFFFF" :text="'All'" />
         </Pressable>
-        <Pressable @press="mediaFilter.set('image')" class="px-2.5 py-1.5 rounded-md" :style="mediaFilter() === 'image' ? 'background: #0284C7' : 'background: #1D222B'">
+        <Pressable @click="mediaFilter.set('image')" class="px-[10px] py-[7px] rounded-[7px]" :style="mediaFilter() === 'image' ? 'background-color: #0284C7' : 'background-color: #1D222B'">
           <Text class="font-semibold text-[11px]" style="color: #E0F2FE" :text="'Images'" />
         </Pressable>
-        <Pressable @press="mediaFilter.set('video')" class="px-2.5 py-1.5 rounded-md" :style="mediaFilter() === 'video' ? 'background: #0284C7' : 'background: #1D222B'">
+        <Pressable @click="mediaFilter.set('video')" class="px-[10px] py-[7px] rounded-[7px]" :style="mediaFilter() === 'video' ? 'background-color: #0284C7' : 'background-color: #1D222B'">
           <Text class="font-semibold text-[11px]" style="color: #E0F2FE" :text="'Video'" />
         </Pressable>
-        <Pressable @press="mediaFilter.set('audio')" class="px-2.5 py-1.5 rounded-md" :style="mediaFilter() === 'audio' ? 'background: #0284C7' : 'background: #1D222B'">
+        <Pressable @click="mediaFilter.set('audio')" class="px-[10px] py-[7px] rounded-[7px]" :style="mediaFilter() === 'audio' ? 'background-color: #0284C7' : 'background-color: #1D222B'">
           <Text class="font-semibold text-[11px]" style="color: #E0F2FE" :text="'Audio'" />
         </Pressable>
       </View>
 
       <ScrollView class="flex-1">
-        <View class="flex-col gap-2">
-          @foreach(visibleAssets() as a)
-            <Pressable
-              @press="selectedAssetId.set(a.id); signedUrl.set('')"
-              class="flex-row items-center justify-between p-3.5 rounded-lg"
-              :style="activeAsset()?.id === a.id ? 'background: #0C293D' : 'background: #15181F'"
-            >
-              <View class="flex-row gap-3 items-center">
-                <View class="h-10 w-10 rounded-md" :style="'background: ' + a.dominantColor" />
-                <View class="flex-col gap-0.5">
-                  <Text class="font-semibold text-[13px]" style="color: #F1F4F8" :text="a.filename" />
-                  <Text class="font-mono text-[11px]" style="color: #9AA3B2" :text="a.bucketAlias + '.cdnhq.org · ' + a.mediaKind + ' · AV ' + a.scanStatus" />
-                </View>
-              </View>
-              <View class="flex-col gap-0.5 items-end">
-                <Text class="font-mono text-[12px]" style="color: #7DD3FC" :text="fmtSize(a.sizeBytes)" />
-                <Text class="font-mono text-[10px]" style="color: #9AA3B2" :text="a.width ? (a.width + 'x' + a.height) : (a.codec || a.mimeType)" />
-              </View>
-            </Pressable>
-          @endforeach
-        </View>
-      </ScrollView>
-    @endif
-
-    @if(activeTab() === 'buckets')
-      <Text class="font-bold text-[18px]" style="color: #F1F4F8" :text="'Connected Multi-Cloud Buckets'" />
-      <ScrollView class="flex-1">
-        <View class="flex-col gap-2.5">
-          @foreach(buckets() as b)
-            <View class="flex-row items-center justify-between p-4 rounded-lg" style="background: #15181F">
-              <View class="flex-col gap-1">
-                <Text class="font-semibold text-[14px]" style="color: #F1F4F8" :text="b.name" />
-                <Text class="font-mono text-[11px]" style="color: #38BDF8" :text="b.cdnEndpoint + ' · ' + b.provider.toUpperCase() + ' (' + b.region + ')'" />
-              </View>
-              <View class="flex-row gap-2 items-center">
-                <Text class="font-mono text-[12px]" style="color: #9AA3B2" :text="fmtSize(b.totalBytes) + ' · ' + b.cacheHitRatio + '% hit'" />
-                <Pressable @press="purgeBucket(b.alias)" class="px-2.5 py-1.5 rounded-md" style="background: #1D222B">
-                  <Text class="font-semibold text-[11px]" style="color: #7DD3FC" :text="'Purge CDN'" />
-                </Pressable>
+        <View class="flex-col gap-[8px]">
+          <Pressable
+            :for="a in visibleAssets()"
+            :key="a.id"
+            @click="selectedAssetId.set(a.id); signedUrl.set('')"
+            class="flex-row items-center justify-between p-[12px] rounded-[10px]"
+            :style="activeAsset()?.id === a.id ? 'background-color: #0C293D' : 'background-color: #15181F'"
+          >
+            <View class="flex-row gap-[10px] items-center">
+              <View class="h-[36px] w-[36px] rounded-[8px]" :style="'background-color: ' + a.dominantColor" />
+              <View class="flex-col gap-[2px]">
+                <Text class="font-semibold text-[13px]" style="color: #F1F4F8" :text="a.filename" />
+                <Text class="text-[11px]" style="color: #9AA3B2" :text="a.bucketAlias + '.cdnhq.org · ' + a.mediaKind + ' · AV ' + a.scanStatus" />
               </View>
             </View>
-          @endforeach
+            <View class="flex-col gap-[2px] items-end">
+              <Text class="font-semibold text-[12px]" style="color: #7DD3FC" :text="fmtSize(a.sizeBytes)" />
+              <Text class="text-[10px]" style="color: #9AA3B2" :text="a.width ? (a.width + 'x' + a.height) : (a.codec || a.mimeType)" />
+            </View>
+          </Pressable>
         </View>
       </ScrollView>
-    @endif
+    </View>
 
-    @if(activeTab() === 'cdn')
-      <Text class="font-bold text-[18px]" style="color: #F1F4F8" :text="'cdnhq.org Edge & BYO CDN Purge'" />
+    <View :if="activeTab() === 'buckets'" class="flex-1 flex-col gap-[10px]">
+      <Text class="font-bold text-[16px]" style="color: #F1F4F8" :text="'Connected Multi-Cloud Buckets'" />
       <ScrollView class="flex-1">
-        <View class="flex-col gap-2.5">
-          @foreach(buckets() as b)
-            <View class="flex-row items-center justify-between p-4 rounded-lg" style="background: #15181F">
-              <View class="flex-col gap-1">
-                <Text class="font-mono text-[13px]" style="color: #38BDF8" :text="b.cdnEndpoint" />
-                <Text class="text-[12px]" style="color: #9AA3B2" :text="(b.byoCdn || 'Managed cdnhq.org') + ' · ' + b.visibility" />
-              </View>
-              <Pressable @press="purgeBucket(b.alias)" class="px-3 py-1.5 rounded-md" style="background: #0284C7">
-                <Text class="font-semibold text-[11px]" style="color: #FFFFFF" :text="'Purge /*'" />
+        <View class="flex-col gap-[8px]">
+          <View :for="b in buckets()" :key="b.id" class="flex-row items-center justify-between p-[14px] rounded-[10px]" style="background-color: #15181F">
+            <View class="flex-col gap-[3px]">
+              <Text class="font-semibold text-[14px]" style="color: #F1F4F8" :text="b.name" />
+              <Text class="text-[11px]" style="color: #38BDF8" :text="b.cdnEndpoint + ' · ' + b.provider.toUpperCase() + ' (' + b.region + ')'" />
+            </View>
+            <View class="flex-row gap-[8px] items-center">
+              <Text class="text-[12px]" style="color: #9AA3B2" :text="fmtSize(b.totalBytes) + ' · ' + b.cacheHitRatio + '% hit'" />
+              <Pressable @click="purgeBucket(b.alias)" class="px-[10px] py-[6px] rounded-[7px]" style="background-color: #1D222B">
+                <Text class="font-semibold text-[11px]" style="color: #7DD3FC" :text="'Purge CDN'" />
               </Pressable>
             </View>
-          @endforeach
+          </View>
         </View>
       </ScrollView>
-    @endif
+    </View>
 
-    @if(activeTab() === 'creds')
-      <Text class="font-bold text-[18px]" style="color: #F1F4F8" :text="'Discovered Local Storage Credentials'" />
+    <View :if="activeTab() === 'cdn'" class="flex-1 flex-col gap-[10px]">
+      <Text class="font-bold text-[16px]" style="color: #F1F4F8" :text="'cdnhq.org Edge & BYO CDN Purge'" />
       <ScrollView class="flex-1">
-        <View class="flex-col gap-2">
-          @foreach(localSources() as s)
-            <View class="flex-col gap-1 p-3.5 rounded-lg" style="background: #15181F">
-              <Text class="font-semibold text-[13px]" style="color: #F1F4F8" :text="s.provider.toUpperCase() + ' · ' + s.label" />
-              <Text class="font-mono text-[11px]" style="color: #9AA3B2" :text="s.source" />
+        <View class="flex-col gap-[8px]">
+          <View :for="b in buckets()" :key="b.id" class="flex-row items-center justify-between p-[14px] rounded-[10px]" style="background-color: #15181F">
+            <View class="flex-col gap-[3px]">
+              <Text class="font-semibold text-[13px]" style="color: #38BDF8" :text="b.cdnEndpoint" />
+              <Text class="text-[11px]" style="color: #9AA3B2" :text="(b.byoCdn || 'Managed cdnhq.org') + ' · ' + b.visibility" />
             </View>
-          @endforeach
+            <Pressable @click="purgeBucket(b.alias)" class="px-[12px] py-[6px] rounded-[7px]" style="background-color: #0284C7">
+              <Text class="font-semibold text-[11px]" style="color: #FFFFFF" :text="'Purge /*'" />
+            </Pressable>
+          </View>
         </View>
       </ScrollView>
-    @endif
+    </View>
+
+    <View :if="activeTab() === 'creds'" class="flex-1 flex-col gap-[10px]">
+      <Text class="font-bold text-[16px]" style="color: #F1F4F8" :text="'Discovered Local Storage Credentials'" />
+      <ScrollView class="flex-1">
+        <View class="flex-col gap-[8px]">
+          <View :for="s in localSources()" :key="s.provider + '-' + s.label" class="flex-col gap-[2px] p-[12px] rounded-[10px]" style="background-color: #15181F">
+            <Text class="font-semibold text-[13px]" style="color: #F1F4F8" :text="s.provider.toUpperCase() + ' · ' + s.label" />
+            <Text class="text-[11px]" style="color: #9AA3B2" :text="s.source" />
+          </View>
+        </View>
+      </ScrollView>
+    </View>
   </View>
 
-  <View class="flex-col gap-3.5 p-5 w-[372px]" style="background: #13161B">
-    <Text class="font-mono text-[12px] uppercase" style="color: #38BDF8" :text="'cdnhq.org Transform Studio'" />
-    @if(activeAsset())
-      <View class="flex-col gap-3">
-        <View class="items-center justify-center h-28 rounded-lg" :style="'background: ' + activeAsset().dominantColor">
-          <Text class="font-semibold text-[13px]" style="color: #FFFFFF" :text="activeAsset().filename" />
-          <Text class="font-mono text-[11px]" style="color: #E0F2FE" :text="activeAsset().mimeType + ' · ' + fmtSize(activeAsset().sizeBytes)" />
-        </View>
+  <View class="flex-col gap-[12px] mr-[10px] my-[10px] p-[18px] w-[348px] rounded-[14px]" style="background-color: #13161B">
+    <Text class="font-semibold text-[11px]" style="color: #38BDF8" :text="'CDNHQ.ORG TRANSFORM STUDIO'" />
+    <View :if="activeAsset() !== null" class="flex-col gap-[10px]">
+      <View class="items-center justify-center h-[108px] rounded-[10px]" :style="'background-color: ' + (activeAsset()?.dominantColor || '#0284C7')">
+        <Text class="font-semibold text-[13px]" style="color: #FFFFFF" :text="activeAsset()?.filename || ''" />
+        <Text class="text-[11px]" style="color: #E0F2FE" :text="(activeAsset()?.mimeType || '') + ' · ' + fmtSize(activeAsset()?.sizeBytes || 0)" />
+      </View>
 
-        <View class="flex-row gap-1.5">
-          <Pressable @press="transformWidth.set(320)" class="px-2 py-1 rounded-md" :style="transformWidth() === 320 ? 'background: #0284C7' : 'background: #1D222B'">
-            <Text class="font-mono text-[11px]" style="color: #FFFFFF" :text="'320w'" />
-          </Pressable>
-          <Pressable @press="transformWidth.set(640)" class="px-2 py-1 rounded-md" :style="transformWidth() === 640 ? 'background: #0284C7' : 'background: #1D222B'">
-            <Text class="font-mono text-[11px]" style="color: #FFFFFF" :text="'640w'" />
-          </Pressable>
-          <Pressable @press="transformWidth.set(1200)" class="px-2 py-1 rounded-md" :style="transformWidth() === 1200 ? 'background: #0284C7' : 'background: #1D222B'">
-            <Text class="font-mono text-[11px]" style="color: #FFFFFF" :text="'1200w'" />
-          </Pressable>
-          <Pressable @press="transformWidth.set(1920)" class="px-2 py-1 rounded-md" :style="transformWidth() === 1920 ? 'background: #0284C7' : 'background: #1D222B'">
-            <Text class="font-mono text-[11px]" style="color: #FFFFFF" :text="'1920w'" />
-          </Pressable>
-        </View>
-
-        <View class="flex-row gap-1.5">
-          <Pressable @press="transformFormat.set(transformFormat() === 'auto' ? 'avif' : transformFormat() === 'avif' ? 'webp' : transformFormat() === 'webp' ? 'jpeg' : 'auto')" class="px-2.5 py-1 rounded-md" style="background: #1D222B">
-            <Text class="font-mono text-[11px]" style="color: #7DD3FC" :text="'f=' + transformFormat()" />
-          </Pressable>
-          <Pressable @press="transformQuality.set(transformQuality() === 82 ? 92 : transformQuality() === 92 ? 72 : 82)" class="px-2.5 py-1 rounded-md" style="background: #1D222B">
-            <Text class="font-mono text-[11px]" style="color: #7DD3FC" :text="'q=' + transformQuality()" />
-          </Pressable>
-          <Pressable @press="grayscaleOn.set(!grayscaleOn())" class="px-2.5 py-1 rounded-md" :style="grayscaleOn() ? 'background: #0284C7' : 'background: #1D222B'">
-            <Text class="font-mono text-[11px]" style="color: #FFFFFF" :text="'B&W'" />
-          </Pressable>
-          <Pressable @press="blurOn.set(!blurOn())" class="px-2.5 py-1 rounded-md" :style="blurOn() ? 'background: #0284C7' : 'background: #1D222B'">
-            <Text class="font-mono text-[11px]" style="color: #FFFFFF" :text="'Blur'" />
-          </Pressable>
-        </View>
-
-        <View class="flex-col gap-1 p-3 rounded-lg" style="background: #0A0B0D">
-          <Text class="font-mono text-[10px] uppercase" style="color: #9AA3B2" :text="'On-the-Fly URL (zero ffmpeg)'" />
-          <Text class="font-mono text-[11px]" style="color: #38BDF8" :text="signedUrl() || generatedCdnUrl()" />
-        </View>
-
-        <View class="flex-row gap-2">
-          <Pressable @press="copyText(signedUrl() || generatedCdnUrl(), 'cdnhq.org URL')" class="flex-1 items-center px-3 py-2 rounded-md" style="background: #0284C7">
-            <Text class="font-semibold text-[12px]" style="color: #FFFFFF" :text="'Copy URL'" />
-          </Pressable>
-          <Pressable @press="signActiveAsset()" class="flex-1 items-center px-3 py-2 rounded-md" style="background: #1D222B">
-            <Text class="font-semibold text-[12px]" style="color: #7DD3FC" :text="'HMAC Sign'" />
-          </Pressable>
-        </View>
-
-        <Pressable @press="copyText('<picture><source srcset=&quot;' + generatedCdnUrl() + '&quot; type=&quot;image/avif&quot; /><img src=&quot;' + generatedCdnUrl() + '&quot; loading=&quot;lazy&quot; alt=&quot;' + activeAsset().filename + '&quot; /></picture>', '<picture> HTML')" class="items-center px-3 py-1.5 rounded-md" style="background: #1D222B">
-          <Text class="font-mono text-[11px]" style="color: #E0F2FE" :text="'Copy Responsive <picture>'" />
+      <View class="flex-row gap-[6px]">
+        <Pressable @click="transformWidth.set(320)" class="flex-1 items-center py-[6px] rounded-[6px]" :style="transformWidth() === 320 ? 'background-color: #0284C7' : 'background-color: #1D222B'">
+          <Text class="text-[11px]" style="color: #FFFFFF" :text="'320w'" />
         </Pressable>
-
-        <Pressable @press="subdomainMode.set(!subdomainMode()); signedUrl.set('')" class="items-center px-3 py-1.5 rounded-md" style="background: #181C23">
-          <Text class="font-mono text-[11px]" style="color: #9AA3B2" :text="subdomainMode() ? 'Host: <alias>.cdnhq.org' : 'Host: cdnhq.org/<alias>'" />
+        <Pressable @click="transformWidth.set(640)" class="flex-1 items-center py-[6px] rounded-[6px]" :style="transformWidth() === 640 ? 'background-color: #0284C7' : 'background-color: #1D222B'">
+          <Text class="text-[11px]" style="color: #FFFFFF" :text="'640w'" />
+        </Pressable>
+        <Pressable @click="transformWidth.set(1200)" class="flex-1 items-center py-[6px] rounded-[6px]" :style="transformWidth() === 1200 ? 'background-color: #0284C7' : 'background-color: #1D222B'">
+          <Text class="text-[11px]" style="color: #FFFFFF" :text="'1200w'" />
+        </Pressable>
+        <Pressable @click="transformWidth.set(1920)" class="flex-1 items-center py-[6px] rounded-[6px]" :style="transformWidth() === 1920 ? 'background-color: #0284C7' : 'background-color: #1D222B'">
+          <Text class="text-[11px]" style="color: #FFFFFF" :text="'1920w'" />
         </Pressable>
       </View>
-    @endif
+
+      <View class="flex-row gap-[6px]">
+        <Pressable @click="transformFormat.set(transformFormat() === 'auto' ? 'avif' : transformFormat() === 'avif' ? 'webp' : transformFormat() === 'webp' ? 'jpeg' : 'auto')" class="flex-1 items-center py-[6px] rounded-[6px]" style="background-color: #1D222B">
+          <Text class="text-[11px]" style="color: #7DD3FC" :text="'f=' + transformFormat()" />
+        </Pressable>
+        <Pressable @click="transformQuality.set(transformQuality() === 82 ? 92 : transformQuality() === 92 ? 72 : 82)" class="flex-1 items-center py-[6px] rounded-[6px]" style="background-color: #1D222B">
+          <Text class="text-[11px]" style="color: #7DD3FC" :text="'q=' + transformQuality()" />
+        </Pressable>
+        <Pressable @click="grayscaleOn.set(!grayscaleOn())" class="items-center px-[10px] py-[6px] rounded-[6px]" :style="grayscaleOn() ? 'background-color: #0284C7' : 'background-color: #1D222B'">
+          <Text class="text-[11px]" style="color: #FFFFFF" :text="'B&W'" />
+        </Pressable>
+        <Pressable @click="blurOn.set(!blurOn())" class="items-center px-[10px] py-[6px] rounded-[6px]" :style="blurOn() ? 'background-color: #0284C7' : 'background-color: #1D222B'">
+          <Text class="text-[11px]" style="color: #FFFFFF" :text="'Blur'" />
+        </Pressable>
+      </View>
+
+      <View class="flex-col gap-[4px] p-[10px] rounded-[8px]" style="background-color: #0A0B0D">
+        <Text class="text-[10px]" style="color: #9AA3B2" :text="'ON-THE-FLY URL (ZERO FFMPEG)'" />
+        <Text class="text-[11px]" style="color: #38BDF8" :text="signedUrl() || generatedCdnUrl()" />
+      </View>
+
+      <View class="flex-row gap-[8px]">
+        <Pressable @click="copyText(signedUrl() || generatedCdnUrl(), 'cdnhq.org URL')" class="flex-1 items-center justify-center h-[34px] rounded-[8px]" style="background-color: #0284C7">
+          <Text class="font-semibold text-[12px]" style="color: #FFFFFF" :text="'Copy URL'" />
+        </Pressable>
+        <Pressable @click="signActiveAsset()" class="flex-1 items-center justify-center h-[34px] rounded-[8px]" style="background-color: #1D222B">
+          <Text class="font-semibold text-[12px]" style="color: #7DD3FC" :text="'HMAC Sign'" />
+        </Pressable>
+      </View>
+
+      <Pressable @click="subdomainMode.set(!subdomainMode()); signedUrl.set('')" class="items-center justify-center h-[30px] rounded-[7px]" style="background-color: #181C23">
+        <Text class="text-[11px]" style="color: #9AA3B2" :text="subdomainMode() ? 'Host: <alias>.cdnhq.org' : 'Host: cdnhq.org/<alias>'" />
+      </Pressable>
+    </View>
   </View>
-</SplitView>
+</View>
