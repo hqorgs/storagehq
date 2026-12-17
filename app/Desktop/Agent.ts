@@ -8,7 +8,7 @@ import { discoverLocalStorageSources } from './local-discovery'
 route.get('/api/desktop/status', () => response.json({
   app: 'StorageHQ',
   cdnDomain: 'cdnhq.org',
-  version: '1.0.0-rc.1',
+  version: '1.0.0-rc.2',
   ok: true,
   host: 'craft-native-appkit',
   sources: discoverLocalStorageSources().length,

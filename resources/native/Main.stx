@@ -66,6 +66,16 @@ function showToast(msg: string): void {
   }, 2600)
 }
 
+function applyPreset(w: number, f: string, q: number, bw: boolean): void {
+  transformWidth.set(w)
+  transformFormat.set(f)
+  transformQuality.set(q)
+  grayscaleOn.set(bw)
+  blurOn.set(false)
+  signedUrl.set('')
+  showToast(`Applied ${w}w f=${f} preset`)
+}
+
 const visibleAssets = derived(() => {
   const b = selectedBucket()
   const k = mediaFilter()
@@ -248,7 +258,7 @@ onMount(() => {
     </View>
 
     <View class="flex-col gap-[6px]">
-      <Text class="px-[6px] text-[10px]" style="color: #9AA3B2" :text="'v1.0.0-rc.1 · Zero FFmpeg'" />
+      <Text class="px-[6px] text-[10px]" style="color: #9AA3B2" :text="'v1.0.0-rc.2 · Zero FFmpeg'" />
       <Pressable @click="refreshStorage()" class="items-center justify-center h-[32px] rounded-[8px]" style="background-color: #0284C7">
         <Text class="font-semibold text-[12px]" style="color: #FFFFFF" :text="'Sync Buckets'" />
       </Pressable>
@@ -258,6 +268,21 @@ onMount(() => {
   <View class="flex-1 flex-col gap-[12px] m-[10px] p-[20px] rounded-[14px]" style="background-color: #0F1115">
     <View :if="toastText() !== ''" class="px-[12px] py-[8px] rounded-[8px]" style="background-color: #0C4A6E">
       <Text class="font-medium text-[12px]" style="color: #E0F2FE" :text="toastText()" />
+    </View>
+
+    <View class="flex-row gap-[10px]">
+      <View class="flex-1 flex-col gap-[2px] p-[11px] rounded-[10px]" style="background-color: #15181F">
+        <Text class="text-[10px]" style="color: #9AA3B2" :text="'BUCKETS'" />
+        <Text class="font-bold text-[17px]" style="color: #F1F4F8" :text="String(buckets().length)" />
+      </View>
+      <View class="flex-1 flex-col gap-[2px] p-[11px] rounded-[10px]" style="background-color: #15181F">
+        <Text class="text-[10px]" style="color: #9AA3B2" :text="'INDEXED MEDIA'" />
+        <Text class="font-bold text-[17px]" style="color: #7DD3FC" :text="String(assets().length)" />
+      </View>
+      <View class="flex-1 flex-col gap-[2px] p-[11px] rounded-[10px]" style="background-color: #15181F">
+        <Text class="text-[10px]" style="color: #9AA3B2" :text="'CDNHQ HIT RATIO'" />
+        <Text class="font-bold text-[17px]" style="color: #34D399" :text="'97.6%'" />
+      </View>
     </View>
 
     <View :if="activeTab() === 'gallery'" class="flex-1 flex-col gap-[10px]">
@@ -371,6 +396,21 @@ onMount(() => {
       </View>
 
       <View class="flex-row gap-[6px]">
+        <Pressable @click="applyPreset(1200, 'auto', 82, false)" class="flex-1 items-center py-[5px] rounded-[6px]" style="background-color: #181C23">
+          <Text class="text-[10px]" style="color: #7DD3FC" :text="'OG 1200'" />
+        </Pressable>
+        <Pressable @click="applyPreset(256, 'webp', 85, false)" class="flex-1 items-center py-[5px] rounded-[6px]" style="background-color: #181C23">
+          <Text class="text-[10px]" style="color: #7DD3FC" :text="'Avatar'" />
+        </Pressable>
+        <Pressable @click="applyPreset(1600, 'avif', 80, false)" class="flex-1 items-center py-[5px] rounded-[6px]" style="background-color: #181C23">
+          <Text class="text-[10px]" style="color: #7DD3FC" :text="'Hero AVIF'" />
+        </Pressable>
+        <Pressable @click="applyPreset(960, 'auto', 84, true)" class="flex-1 items-center py-[5px] rounded-[6px]" style="background-color: #181C23">
+          <Text class="text-[10px]" style="color: #7DD3FC" :text="'B&W'" />
+        </Pressable>
+      </View>
+
+      <View class="flex-row gap-[6px]">
         <Pressable @click="transformWidth.set(320)" class="flex-1 items-center py-[6px] rounded-[6px]" :style="transformWidth() === 320 ? 'background-color: #0284C7' : 'background-color: #1D222B'">
           <Text class="text-[11px]" style="color: #FFFFFF" :text="'320w'" />
         </Pressable>
@@ -413,6 +453,10 @@ onMount(() => {
           <Text class="font-semibold text-[12px]" style="color: #7DD3FC" :text="'HMAC Sign'" />
         </Pressable>
       </View>
+
+      <Pressable @click="activeAsset() && copyText('<CdnImage alias=&quot;' + activeAsset()!.bucketAlias + '&quot; src=&quot;' + activeAsset()!.key + '&quot; :w=&quot;' + transformWidth() + '&quot; f=&quot;' + transformFormat() + '&quot; :q=&quot;' + transformQuality() + '&quot; />', 'STX <CdnImage />')" class="items-center justify-center h-[30px] rounded-[7px]" style="background-color: #1D222B">
+        <Text class="font-semibold text-[11px]" style="color: #E0F2FE" :text="'Copy STX <CdnImage />'" />
+      </Pressable>
 
       <Pressable @click="subdomainMode.set(!subdomainMode()); signedUrl.set('')" class="items-center justify-center h-[30px] rounded-[7px]" style="background-color: #181C23">
         <Text class="text-[11px]" style="color: #9AA3B2" :text="subdomainMode() ? 'Host: <alias>.cdnhq.org' : 'Host: cdnhq.org/<alias>'" />

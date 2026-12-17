@@ -30,6 +30,53 @@ const blur = state(false)
 const subdomainMode = state(true)
 const signedUrl = state('')
 const copyNotice = state('')
+const uploadOpen = state(false)
+const uploadFilename = state('launch-hero.png')
+const uploadBucket = state('media')
+const uploading = state(false)
+const uploadedSnippet = state('')
+const bulkSelected = state<string[]>([])
+
+function applyPreset(w: number, f: string, q: number, bw = false) {
+  widthPx.set(w)
+  formatOpt.set(f)
+  qualityOpt.set(q)
+  grayscale.set(bw)
+  blur.set(false)
+}
+
+function toggleBulk(id: string) {
+  const cur = bulkSelected()
+  bulkSelected.set(cur.includes(id) ? cur.filter(x => x !== id) : [...cur, id])
+}
+
+async function copyBulkUrls() {
+  const sel = new Set(bulkSelected())
+  const urls = allAssets().filter(a => sel.has(a.id)).map(a => a.optimizedUrl)
+  if (urls.length) await copySnippet(urls.join('\n'), `${urls.length} cdnhq.org URLs`)
+}
+
+async function submitUpload() {
+  uploading.set(true)
+  uploadedSnippet.set('')
+  try {
+    const res = await fetch('/api/uploads', {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({ filename: uploadFilename().trim() || 'uploaded-asset.png', bucketAlias: uploadBucket() }),
+    })
+    const body = await res.json()
+    if (body.ok) {
+      allAssets.set([body.data, ...allAssets()])
+      uploadedSnippet.set(body.snippets.url)
+      selectedId.set(body.data.id)
+      copyNotice.set(`Uploaded ${body.data.filename} (AV: clean)`)
+    }
+  }
+  finally {
+    uploading.set(false)
+  }
+}
 
 onMount(() => {
   try {
@@ -131,11 +178,43 @@ async function signCurrentUrl() {
       <p class="mt-1 text-fg-muted text-sm">Click any asset to inspect live zero-ffmpeg transforms, pick a focal point, view its RGB histogram, and copy cdnhq.org URLs.</p>
     </div>
     <div class="flex gap-2 items-center">
+      <button type="button" @click="uploadOpen.set(!uploadOpen())" class="inline-flex gap-1.5 items-center px-3 py-1.5 font-semibold text-accent-ink text-xs bg-accent-solid hover:bg-accent-solid-hover rounded-control">
+        <i class="h-3.5 w-3.5 i-hugeicons-upload-04"></i> Upload Media
+      </button>
       <button type="button" @click="viewMode.set('grid')" class="px-3 py-1.5 font-medium text-xs border rounded-control" :class="viewMode() === 'grid' ? 'bg-accent-soft text-accent-soft-ink border-accent/40' : 'bg-panel text-fg-muted border-line'">Grid</button>
       <button type="button" @click="viewMode.set('table')" class="px-3 py-1.5 font-medium text-xs border rounded-control" :class="viewMode() === 'table' ? 'bg-accent-soft text-accent-soft-ink border-accent/40' : 'bg-panel text-fg-muted border-line'">Table</button>
-      <a href="/tools/image-optimizer" class="inline-flex gap-1.5 items-center px-3.5 py-1.5 font-semibold text-accent-ink text-xs bg-accent-solid hover:bg-accent-solid-hover rounded-control">
-        <i class="h-4 w-4 i-hugeicons-magic-wand-01"></i> Public Optimizer
+      <a href="/tools/image-optimizer" class="inline-flex gap-1.5 items-center px-3 py-1.5 font-medium text-fg-strong text-xs bg-panel hover:bg-surface border border-line rounded-control">
+        <i class="h-3.5 w-3.5 i-hugeicons-magic-wand-01"></i> Public Optimizer
       </a>
+    </div>
+  </div>
+
+  <div :show="uploadOpen()" class="p-5 bg-panel border border-accent/40 rounded-panel">
+    <div class="flex flex-wrap gap-3 items-end justify-between">
+      <div>
+        <h2 class="font-semibold text-fg-strong text-sm">Upload to Multi-Cloud Bucket + Instant cdnhq.org Link</h2>
+        <p class="text-fg-muted text-xs">Runs `ts-images` inspection + `zig-anti-virus` scan before publishing to `&lt;alias&gt;.cdnhq.org`.</p>
+      </div>
+      <div class="flex flex-wrap gap-2 items-center">
+        <input type="text" :value="uploadFilename()" @input="uploadFilename.set($event.target.value)" placeholder="hero-banner.png" class="px-3 py-1.5 w-48 font-mono text-fg-strong text-xs bg-surface border border-line rounded-control" />
+        <select :value="uploadBucket()" @change="uploadBucket.set($event.target.value)" class="px-2.5 py-1.5 font-mono text-fg-strong text-xs bg-surface border border-line rounded-control">
+          @foreach(DEMO_BUCKETS as b)
+            <option value="{{ b.alias }}">{{ b.alias }}.cdnhq.org</option>
+          @endforeach
+        </select>
+        <button type="button" @click="submitUpload()" :disabled="uploading()" class="px-3.5 py-1.5 font-semibold text-accent-ink text-xs bg-accent-solid hover:bg-accent-solid-hover rounded-control">
+          <span :text="uploading() ? 'Scanning...' : 'Scan & Upload'">Scan &amp; Upload</span>
+        </button>
+      </div>
+    </div>
+    <p :show="uploadedSnippet() !== ''" class="mt-2 font-mono text-accent text-xs" :text="`Ready: ${uploadedSnippet()}`"></p>
+  </div>
+
+  <div :show="bulkSelected().length > 0" class="flex flex-wrap gap-3 items-center justify-between px-4 py-2.5 bg-accent-soft/40 border border-accent/30 rounded-control">
+    <span class="font-mono font-semibold text-fg-strong text-xs" :text="`${bulkSelected().length} asset(s) selected`"></span>
+    <div class="flex gap-2">
+      <button type="button" @click="copyBulkUrls()" class="px-3 py-1 font-semibold text-accent-ink text-xs bg-accent-solid rounded">Copy All cdnhq.org URLs</button>
+      <button type="button" @click="bulkSelected.set([])" class="px-2.5 py-1 text-fg-muted text-xs bg-panel border border-line rounded">Clear</button>
     </div>
   </div>
 
@@ -180,6 +259,14 @@ async function signCurrentUrl() {
           </div>
         </div>
         <div class="flex flex-col gap-4 lg:col-span-6">
+          <div class="flex flex-wrap gap-1.5 items-center">
+            <span class="mr-1 text-[11px] text-fg-muted">Presets:</span>
+            <button type="button" @click="applyPreset(1200, 'auto', 82, false)" class="px-2 py-0.5 font-mono text-[11px] bg-surface hover:bg-panel border border-line rounded">OG 1200</button>
+            <button type="button" @click="applyPreset(256, 'webp', 85, false)" class="px-2 py-0.5 font-mono text-[11px] bg-surface hover:bg-panel border border-line rounded">Avatar 256</button>
+            <button type="button" @click="applyPreset(1600, 'avif', 80, false)" class="px-2 py-0.5 font-mono text-[11px] bg-surface hover:bg-panel border border-line rounded">Hero 1600 AVIF</button>
+            <button type="button" @click="applyPreset(320, 'webp', 76, false)" class="px-2 py-0.5 font-mono text-[11px] bg-surface hover:bg-panel border border-line rounded">Thumb 320</button>
+            <button type="button" @click="applyPreset(960, 'auto', 84, true)" class="px-2 py-0.5 font-mono text-[11px] bg-surface hover:bg-panel border border-line rounded">Editorial B&amp;W</button>
+          </div>
           <div class="grid gap-3 grid-cols-2">
             <div>
               <label class="block mb-1 text-fg-muted text-xs">Width (`w`): <strong class="font-mono text-fg-strong" :text="`${widthPx()}px`"></strong></label>
@@ -212,6 +299,7 @@ async function signCurrentUrl() {
           <div class="flex flex-wrap gap-2 items-center">
             <button type="button" @click="copySnippet(signedUrl() || cdnPublicUrl(), 'cdnhq.org URL')" class="px-3 py-1.5 font-semibold text-accent-ink text-xs bg-accent-solid hover:bg-accent-solid-hover rounded-control">Copy cdnhq.org URL</button>
             <button type="button" @click="copySnippet(`<picture><source srcset=&quot;${cdnPublicUrl()}&quot; type=&quot;image/avif&quot; /><img src=&quot;${cdnPublicUrl()}&quot; loading=&quot;lazy&quot; alt=&quot;${selectedAsset().filename}&quot; /></picture>`, '<picture> snippet')" class="px-3 py-1.5 font-medium text-fg-strong text-xs bg-surface hover:bg-panel border border-line rounded-control">Copy &lt;picture&gt;</button>
+            <button type="button" @click="copySnippet(`<CdnImage alias=&quot;${selectedAsset().bucketAlias}&quot; src=&quot;${selectedAsset().key}&quot; :w=&quot;${widthPx()}&quot; f=&quot;${formatOpt()}&quot; :q=&quot;${qualityOpt()}&quot; alt=&quot;${selectedAsset().filename}&quot; />`, 'STX <CdnImage />')" class="px-3 py-1.5 font-medium text-fg-strong text-xs bg-surface hover:bg-panel border border-line rounded-control">Copy &lt;CdnImage /&gt;</button>
             <button type="button" @click="signCurrentUrl()" class="px-3 py-1.5 font-medium text-fg-strong text-xs bg-surface hover:bg-panel border border-line rounded-control">Generate HMAC Signed URL</button>
             <span :show="copyNotice() !== ''" class="font-medium text-success text-xs" :text="copyNotice()"></span>
           </div>
@@ -236,9 +324,12 @@ async function signCurrentUrl() {
           </div>
         </div>
         <div class="flex flex-1 flex-col gap-3 justify-between p-4">
-          <div>
-            <h2 class="font-semibold text-fg-strong text-sm truncate">{{ asset.filename }}</h2>
-            <p class="mt-0.5 font-mono text-fg-muted text-xs">{{ asset.bucketAlias }}.cdnhq.org · {{ asset.sizeLabel }}</p>
+          <div class="flex gap-2 items-start justify-between">
+            <div class="min-w-0">
+              <h2 class="font-semibold text-fg-strong text-sm truncate">{{ asset.filename }}</h2>
+              <p class="mt-0.5 font-mono text-fg-muted text-xs">{{ asset.bucketAlias }}.cdnhq.org · {{ asset.sizeLabel }}</p>
+            </div>
+            <input type="checkbox" @click.stop="toggleBulk('{{ asset.id }}')" :checked="bulkSelected().includes('{{ asset.id }}')" aria-label="Select asset" />
           </div>
           <div class="p-2.5 break-all font-mono text-[11px] text-accent bg-surface border border-line rounded-control">
             {{ asset.optimizedUrl }}

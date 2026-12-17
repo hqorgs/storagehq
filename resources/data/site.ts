@@ -58,8 +58,8 @@ export const mediaPillars = [
   },
   {
     icon: 'i-hugeicons-apple',
-    title: 'Native macOS app with Finder DropZone',
-    body: 'Drop images, videos, or folders straight onto StorageHQ.app (Craft + STX, under 20 MB). Uploads directly to your bucket and copies the clean cdnhq.org link to your clipboard.',
+    title: 'Native macOS app built on AppKit',
+    body: 'Compiled directly against macOS AppKit with Craft and STX (zero Electron or WebView). Browse buckets, tweak cdnhq.org transforms live, sign URLs with HMAC, and copy to clipboard in one click.',
   },
 ]
 
@@ -80,7 +80,7 @@ export const cloudinaryComparison = [
   { capability: 'Clean custom & managed CDN links', storagehq: '<alias>.cdnhq.org + BYO Cloudflare/CloudFront/Bunny', cloudinary: 'res.cloudinary.com (custom domain on higher tiers)' },
   { capability: 'Media processing runtime', storagehq: '100% pure-TS Stacks media libs (zero ffmpeg)', cloudinary: 'Proprietary black-box pipeline' },
   { capability: 'Pricing model', storagehq: 'Predictable flat plans or free MIT self-host', cloudinary: 'Complex credit meters across transforms, storage & bandwidth' },
-  { capability: 'Native macOS Finder-like desktop app', storagehq: 'Included (Craft AppKit, <20 MB)', cloudinary: 'Web console only' },
+  { capability: 'Native macOS Finder-like desktop app', storagehq: 'Included (Notarized Craft AppKit, zero Electron)', cloudinary: 'Web console only' },
 ]
 
 export function structuredDataJson(): string {

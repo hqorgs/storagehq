@@ -9,12 +9,69 @@ const canonicalPath = '/compare/cloudinary'
 const navActive = '/compare/cloudinary'
 </script>
 
+<script client>
+const storageGb = state(500)
+const bandwidthGb = state(1500)
+const transformsK = state(400)
+
+const calc = derived(() => {
+  // Cloudinary credits: 1 credit = 1 GB storage OR 1 GB bandwidth OR 1,000 transforms
+  const credits = storageGb() + bandwidthGb() + transformsK()
+  const cloudinaryMonthly = credits <= 225 ? 89 : credits <= 600 ? 224 : Math.round(224 + (credits - 600) * 0.42)
+  // StorageHQ Pro ($29) + Hetzner/R2 object storage (~$0.005/GB, zero egress on R2)
+  const bucketCost = Math.round(storageGb() * 0.006)
+  const storageHqPlan = transformsK() <= 50 ? 0 : transformsK() <= 500 ? 29 : 79
+  const storageHqTotal = storageHqPlan + bucketCost
+  return {
+    credits,
+    cloudinaryMonthly,
+    storageHqTotal,
+    annualSavings: Math.max(0, (cloudinaryMonthly - storageHqTotal) * 12),
+  }
+})
+</script>
+
 @section('content')
-<section class="mx-auto px-4 py-16 space-y-10 sm:px-6 max-w-5xl">
-  <div class="space-y-3 max-w-2xl">
+<section class="flex flex-col gap-10 mx-auto px-4 py-16 sm:px-6 max-w-5xl">
+  <div class="flex flex-col gap-3 max-w-2xl">
     <p class="font-mono text-accent text-xs tracking-wider uppercase">Honest Comparison</p>
     <h1 class="font-bold text-4xl text-fg-strong tracking-tight">StorageHQ vs Cloudinary</h1>
     <p class="text-base text-fg-muted">Cloudinary bundles storage and transforms behind proprietary credit tiers. StorageHQ connects directly to the S3, GCS, Hetzner, R2, and B2 buckets you already own and fronts them with clean cdnhq.org links or your own CDN.</p>
+  </div>
+
+  <div class="p-6 bg-panel border border-line rounded-panel">
+    <h2 class="mb-4 font-semibold text-base text-fg-strong">Interactive Media Cost &amp; Credit Calculator</h2>
+    <div class="grid gap-6 grid-cols-1 md:grid-cols-3 mb-6">
+      <div>
+        <label class="block mb-1 text-fg-muted text-xs">Bucket Storage: <strong class="font-mono text-fg-strong" :text="`${storageGb()} GB`">500 GB</strong></label>
+        <input type="range" min="50" max="5000" step="50" :value="storageGb()" @input="storageGb.set(Number($event.target.value))" class="w-full" />
+      </div>
+      <div>
+        <label class="block mb-1 text-fg-muted text-xs">Monthly CDN Egress: <strong class="font-mono text-fg-strong" :text="`${bandwidthGb()} GB`">1500 GB</strong></label>
+        <input type="range" min="100" max="10000" step="100" :value="bandwidthGb()" @input="bandwidthGb.set(Number($event.target.value))" class="w-full" />
+      </div>
+      <div>
+        <label class="block mb-1 text-fg-muted text-xs">Monthly Transforms: <strong class="font-mono text-fg-strong" :text="`${transformsK()}k`">400k</strong></label>
+        <input type="range" min="25" max="2000" step="25" :value="transformsK()" @input="transformsK.set(Number($event.target.value))" class="w-full" />
+      </div>
+    </div>
+    <div class="grid gap-4 grid-cols-1 md:grid-cols-3 tabular-nums">
+      <div class="p-4 bg-surface border border-line rounded-control">
+        <p class="text-fg-muted text-xs uppercase">Cloudinary Estimate</p>
+        <p class="mt-1 font-bold text-2xl text-fg-strong" :text="`$${calc().cloudinaryMonthly}/mo`">$980/mo</p>
+        <p class="mt-1 text-fg-muted text-xs" :text="`~${calc().credits.toLocaleString()} monthly credits`"></p>
+      </div>
+      <div class="p-4 bg-surface border border-accent/40 rounded-control">
+        <p class="text-accent text-xs uppercase">StorageHQ + Own Buckets</p>
+        <p class="mt-1 font-bold text-2xl text-fg-strong" :text="`$${calc().storageHqTotal}/mo`">$32/mo</p>
+        <p class="mt-1 text-fg-muted text-xs">Zero storage lock-in (MIT self-host $0)</p>
+      </div>
+      <div class="p-4 bg-success/10 border border-success/30 rounded-control">
+        <p class="text-success text-xs uppercase">Annualized Savings</p>
+        <p class="mt-1 font-bold text-2xl text-success" :text="`$${calc().annualSavings.toLocaleString()}/yr`">$11,376/yr</p>
+        <p class="mt-1 text-fg-muted text-xs">100% pure-TS, zero ffmpeg</p>
+      </div>
+    </div>
   </div>
 
   <div class="overflow-hidden bg-panel border border-line rounded-panel">

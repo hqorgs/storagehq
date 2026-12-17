@@ -15,6 +15,56 @@ const purgePath = state('/*')
 const purging = state(false)
 const purgeNotice = state('')
 const recentPurges = state<any[]>([])
+const customDomains = state<any[]>([])
+const newHostname = state('')
+const newAlias = state('media')
+const domainNotice = state('')
+const signingKeyId = state('key_cdnhq_01')
+
+async function loadDomains() {
+  try {
+    const res = await fetch('/api/cdn/domains')
+    if (res.ok) {
+      const body = await res.json()
+      customDomains.set(body.data || [])
+      if (body.signingKey?.keyId) signingKeyId.set(body.signingKey.keyId)
+    }
+  }
+  catch {
+    // ignore
+  }
+}
+
+onMount(() => {
+  loadDomains()
+})
+
+async function addCustomDomain() {
+  if (!newHostname().trim().includes('.')) {
+    domainNotice.set('Enter a valid hostname like media.yourdomain.com')
+    return
+  }
+  const res = await fetch('/api/cdn/domains', {
+    method: 'POST',
+    headers: { 'content-type': 'application/json' },
+    body: JSON.stringify({ hostname: newHostname().trim(), alias: newAlias() }),
+  })
+  const body = await res.json()
+  if (body.ok) {
+    newHostname.set('')
+    domainNotice.set(`Add DNS record: CNAME ${body.data.hostname} -> ${body.data.cnameTarget}`)
+    await loadDomains()
+  }
+}
+
+async function rotateSigningKey() {
+  const res = await fetch('/api/cdn/signing-key/rotate', { method: 'POST' })
+  const body = await res.json()
+  if (body.ok) {
+    signingKeyId.set(body.signingKey.keyId)
+    domainNotice.set(`Rotated HMAC-SHA256 signing key to ${body.signingKey.keyId}`)
+  }
+}
 
 async function runPurge(alias?: string, path?: string) {
   const targetAlias = alias || purgeAlias()
@@ -99,6 +149,44 @@ async function runPurge(alias?: string, path?: string) {
         @endforeach
       </tbody>
     </table>
+  </div>
+
+  <div class="grid gap-6 grid-cols-1 lg:grid-cols-12">
+    <div class="lg:col-span-8 p-5 bg-panel border border-line rounded-panel">
+      <h2 class="font-semibold text-fg-strong text-sm">Custom CNAME Domains (BYO Hostnames)</h2>
+      <p class="mb-4 mt-0.5 text-fg-muted text-xs">Point your own domain to <code class="font-mono">&lt;alias&gt;.cdnhq.org</code> for automatic on-demand TLS and zero-ffmpeg transforms.</p>
+      <div class="flex flex-wrap gap-2 mb-4">
+        <input type="text" placeholder="media.yourdomain.com" :value="newHostname()" @input="newHostname.set($event.target.value)" class="flex-1 px-3 py-1.5 min-w-[200px] font-mono text-fg-strong text-xs bg-surface border border-line rounded-control" />
+        <select :value="newAlias()" @change="newAlias.set($event.target.value)" class="px-3 py-1.5 font-mono text-fg-strong text-xs bg-surface border border-line rounded-control">
+          @foreach(DEMO_BUCKETS as b)
+            <option value="{{ b.alias }}">{{ b.alias }}.cdnhq.org</option>
+          @endforeach
+        </select>
+        <button type="button" @click="addCustomDomain()" class="px-3.5 py-1.5 font-semibold text-accent-ink text-xs bg-accent-solid hover:bg-accent-solid-hover rounded-control">Add CNAME</button>
+      </div>
+      <p :show="domainNotice() !== ''" class="mb-3 font-mono text-success text-xs" :text="domainNotice()"></p>
+      <div class="flex flex-col gap-2">
+        <template :for="d in customDomains()">
+          <div class="flex flex-wrap gap-2 items-center justify-between p-3 text-xs bg-surface/70 border border-line rounded-control">
+            <span class="font-mono font-semibold text-fg-strong" :text="d.hostname"></span>
+            <span class="font-mono text-fg-muted" :text="`CNAME -> ${d.cnameTarget}`"></span>
+            <span class="px-2 py-0.5 font-mono text-[10px] uppercase rounded-pill" :class="d.tlsStatus === 'active' ? 'bg-success/15 text-success' : 'bg-accent-soft text-accent-soft-ink'" :text="d.tlsStatus"></span>
+          </div>
+        </template>
+      </div>
+    </div>
+
+    <div class="flex flex-col gap-4 justify-between lg:col-span-4 p-5 bg-panel border border-line rounded-panel">
+      <div>
+        <h2 class="font-semibold text-fg-strong text-sm">HMAC-SHA256 URL Signing Key</h2>
+        <p class="mt-1 text-fg-muted text-xs">Signs private bucket transforms (`?sig=&exp=`) using constant-time verification.</p>
+        <div class="mt-3 p-3 font-mono text-xs bg-surface border border-line rounded-control">
+          <span class="block text-[10px] text-fg-muted uppercase">Active Key ID</span>
+          <strong class="text-accent" :text="signingKeyId()">key_cdnhq_01</strong>
+        </div>
+      </div>
+      <button type="button" @click="rotateSigningKey()" class="px-3.5 py-2 w-full font-semibold text-fg-strong text-xs bg-surface hover:bg-panel border border-line rounded-control">Rotate Signing Key</button>
+    </div>
   </div>
 </div>
 @endsection

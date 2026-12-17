@@ -9,12 +9,76 @@ const canonicalPath = '/docs/api'
 const navActive = '/docs/api'
 </script>
 
+<script client>
+const activeSampleKey = state('editorial/alpine-ridge.png')
+const activeQuery = state('w=420&h=260&fit=cover&f=png')
+const responseHeaders = state<Array<{ k: string, v: string }>>([])
+const latencyMs = state<number | null>(null)
+
+const liveEndpoint = derived(() => `/api/cdn/media/${activeSampleKey()}?${activeQuery()}`)
+
+async function runPlayground(key: string, qs: string) {
+  activeSampleKey.set(key)
+  activeQuery.set(qs)
+  const started = performance.now()
+  try {
+    const res = await fetch(`/api/cdn/media/${key}?${qs}`)
+    latencyMs.set(Math.round(performance.now() - started))
+    const keys = ['content-type', 'x-storagehq-engine', 'x-storagehq-cache', 'x-storagehq-dimensions', 'cache-control']
+    responseHeaders.set(keys.map(k => ({ k, v: res.headers.get(k) || '-' })))
+  }
+  catch {
+    responseHeaders.set([])
+  }
+}
+
+onMount(() => {
+  runPlayground('editorial/alpine-ridge.png', 'w=420&h=260&fit=cover&f=png')
+})
+</script>
+
 @section('content')
-<section class="mx-auto px-4 py-16 space-y-10 sm:px-6 max-w-6xl">
-  <div class="space-y-3 max-w-3xl">
+<section class="flex flex-col gap-10 mx-auto px-4 py-16 sm:px-6 max-w-6xl">
+  <div class="flex flex-col gap-3 max-w-3xl">
     <p class="font-mono text-accent text-xs tracking-wider uppercase">Zero-FFmpeg Media API</p>
     <h1 class="font-bold text-4xl text-fg-strong tracking-tight">On-the-Fly Query Parameters on cdnhq.org</h1>
     <p class="text-base text-fg-muted">Every bucket alias works at <code class="px-1.5 py-0.5 font-mono text-fg-strong bg-surface rounded">https://&lt;alias&gt;.cdnhq.org/&lt;key&gt;</code> (and path fallback <code class="px-1.5 py-0.5 font-mono text-fg-strong bg-surface rounded">https://cdnhq.org/&lt;alias&gt;/&lt;key&gt;</code>). Transforms are cached immutably by SHA-256 and deduplicated via singleflight.</p>
+  </div>
+
+  <div class="p-6 bg-panel border border-line rounded-panel">
+    <div class="flex flex-wrap gap-2 items-center justify-between mb-4">
+      <div>
+        <h2 class="font-semibold text-base text-fg-strong">Live Zero-FFmpeg Query Playground</h2>
+        <p class="text-fg-muted text-xs">Click any preset below to hit the live `/api/cdn/...` engine and inspect real response headers.</p>
+      </div>
+      <div class="flex flex-wrap gap-1.5">
+        <button type="button" @click="runPlayground('editorial/alpine-ridge.png', 'w=420&h=260&fit=cover&f=png')" class="px-2.5 py-1 font-mono text-xs bg-surface hover:bg-accent-soft border border-line rounded-control">Smart Crop</button>
+        <button type="button" @click="runPlayground('editorial/alpine-ridge.png', 'w=360&h=220&grayscale=1&blur=4&f=png')" class="px-2.5 py-1 font-mono text-xs bg-surface hover:bg-accent-soft border border-line rounded-control">B&amp;W + Blur</button>
+        <button type="button" @click="runPlayground('podcasts/ep-04.wav', 'waveform=1&samples=140&f=svg')" class="px-2.5 py-1 font-mono text-xs bg-surface hover:bg-accent-soft border border-line rounded-control">Audio Waveform SVG</button>
+        <button type="button" @click="runPlayground('brand/hq-mark.svg', 'optimize=1')" class="px-2.5 py-1 font-mono text-xs bg-surface hover:bg-accent-soft border border-line rounded-control">SVG Optimize</button>
+      </div>
+    </div>
+
+    <div class="grid gap-6 grid-cols-1 items-center lg:grid-cols-12">
+      <div class="flex items-center justify-center lg:col-span-6 p-4 min-h-[200px] bg-surface border border-line rounded-control">
+        <img :src="liveEndpoint()" alt="Live transformed media preview" class="object-contain max-h-56 rounded" />
+      </div>
+      <div class="flex flex-col gap-3 lg:col-span-6">
+        <div class="p-3 break-all font-mono text-accent text-xs bg-surface border border-line rounded-control" :text="`GET https://media.cdnhq.org/${activeSampleKey()}?${activeQuery()}`"></div>
+        <div class="flex flex-col gap-1.5 p-3 font-mono text-xs bg-surface border border-line rounded-control">
+          <div class="flex items-center justify-between mb-1 pb-1 text-[11px] text-fg-muted border-b border-line">
+            <span>LIVE HTTP RESPONSE HEADERS</span>
+            <span :show="latencyMs() !== null" class="text-success" :text="`${latencyMs()} ms`"></span>
+          </div>
+          <template :for="h in responseHeaders()">
+            <div class="flex gap-3 justify-between">
+              <span class="text-fg-muted" :text="h.k"></span>
+              <span class="text-fg-strong truncate" :text="h.v"></span>
+            </div>
+          </template>
+        </div>
+      </div>
+    </div>
   </div>
 
   <div class="overflow-hidden bg-panel border border-line rounded-panel">

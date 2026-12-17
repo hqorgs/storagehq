@@ -16,11 +16,37 @@ const buckets = overview.buckets.map(b => ({
 }))
 </script>
 
+<script client>
+const providerFilter = state('all')
+const residencyFilter = state('all')
+const search = state('')
+const copyNotice = state('')
+
+async function copyEndpoint(url: string) {
+  try {
+    await navigator.clipboard.writeText(url)
+    copyNotice.set(`Copied ${url}`)
+    setTimeout(() => copyNotice.set(''), 2200)
+  }
+  catch {
+    copyNotice.set(url)
+  }
+}
+</script>
+
 @section('content')
-<div class="space-y-8">
-  <div>
-    <h1 class="font-bold text-2xl text-fg-strong tracking-tight">Multi-Cloud Buckets</h1>
-    <p class="mt-1 text-fg-muted text-sm">Every bucket across AWS S3, Google Cloud Storage, Hetzner Object Storage, Cloudflare R2, and Backblaze B2 in one streamlined console.</p>
+<div class="flex flex-col gap-8">
+  <div class="flex flex-wrap gap-4 items-end justify-between">
+    <div>
+      <h1 class="font-bold text-2xl text-fg-strong tracking-tight">Multi-Cloud Buckets</h1>
+      <p class="mt-1 text-fg-muted text-sm">Every bucket across AWS S3, Google Cloud Storage, Hetzner Object Storage, Cloudflare R2, and Backblaze B2 in one streamlined console.</p>
+    </div>
+    <div class="flex gap-2 items-center">
+      <span :show="copyNotice() !== ''" class="font-mono text-success text-xs" :text="copyNotice()"></span>
+      <a href="/dashboard/connections" class="inline-flex gap-1.5 items-center px-3.5 py-2 font-semibold text-accent-ink text-xs bg-accent-solid hover:bg-accent-solid-hover rounded-control">
+        <i class="h-3.5 w-3.5 i-hugeicons-add-01"></i> Add Bucket
+      </a>
+    </div>
   </div>
 
   <div class="grid gap-4 grid-cols-2 lg:grid-cols-4">
@@ -57,9 +83,26 @@ const buckets = overview.buckets.map(b => ({
     </div>
   </div>
 
+  <div class="flex flex-wrap gap-3 items-center justify-between p-4 bg-panel border border-line rounded-panel">
+    <div class="flex flex-wrap gap-1.5 items-center">
+      <button type="button" @click="providerFilter.set('all')" class="px-2.5 py-1 font-medium text-xs border rounded-control" :class="providerFilter() === 'all' ? 'bg-accent-soft text-accent-soft-ink border-accent/40' : 'bg-surface text-fg-muted border-line'">All Providers</button>
+      <button type="button" @click="providerFilter.set('aws')" class="px-2.5 py-1 font-medium text-xs border rounded-control" :class="providerFilter() === 'aws' ? 'bg-accent-soft text-accent-soft-ink border-accent/40' : 'bg-surface text-fg-muted border-line'">AWS S3</button>
+      <button type="button" @click="providerFilter.set('gcp')" class="px-2.5 py-1 font-medium text-xs border rounded-control" :class="providerFilter() === 'gcp' ? 'bg-accent-soft text-accent-soft-ink border-accent/40' : 'bg-surface text-fg-muted border-line'">GCS</button>
+      <button type="button" @click="providerFilter.set('hetzner')" class="px-2.5 py-1 font-medium text-xs border rounded-control" :class="providerFilter() === 'hetzner' ? 'bg-accent-soft text-accent-soft-ink border-accent/40' : 'bg-surface text-fg-muted border-line'">Hetzner</button>
+      <button type="button" @click="providerFilter.set('r2')" class="px-2.5 py-1 font-medium text-xs border rounded-control" :class="providerFilter() === 'r2' ? 'bg-accent-soft text-accent-soft-ink border-accent/40' : 'bg-surface text-fg-muted border-line'">R2</button>
+      <button type="button" @click="providerFilter.set('backblaze')" class="px-2.5 py-1 font-medium text-xs border rounded-control" :class="providerFilter() === 'backblaze' ? 'bg-accent-soft text-accent-soft-ink border-accent/40' : 'bg-surface text-fg-muted border-line'">B2</button>
+      <span class="mx-1 text-line">|</span>
+      <button type="button" @click="residencyFilter.set(residencyFilter() === 'EU' ? 'all' : 'EU')" class="px-2.5 py-1 font-medium text-xs border rounded-control" :class="residencyFilter() === 'EU' ? 'bg-accent-soft text-accent-soft-ink border-accent/40' : 'bg-surface text-fg-muted border-line'">EU Only (GDPR)</button>
+    </div>
+    <input type="search" placeholder="Search bucket, alias, region..." :value="search()" @input="search.set($event.target.value)" class="px-3 py-1.5 w-56 text-fg-strong text-xs bg-surface border border-line rounded-control" />
+  </div>
+
   <div class="grid gap-4 grid-cols-1 md:grid-cols-2 lg:grid-cols-3">
     @foreach(buckets as b)
-      <article class="flex flex-col gap-3 p-5 bg-panel border border-line rounded-panel hover:border-line-strong transition-colors">
+      <article
+        :show="(providerFilter() === 'all' || providerFilter() === '{{ b.provider }}') && (residencyFilter() === 'all' || residencyFilter() === '{{ b.residency }}') && (!search().trim() || '{{ b.name }} {{ b.alias }} {{ b.region }} {{ b.provider }}'.toLowerCase().includes(search().trim().toLowerCase()))"
+        class="flex flex-col gap-3 p-5 bg-panel border border-line rounded-panel hover:border-line-strong transition-colors"
+      >
         <div class="flex gap-2 items-start justify-between">
           <div>
             <h3 class="font-semibold text-fg-strong">{{ b.name }}</h3>
@@ -73,7 +116,7 @@ const buckets = overview.buckets.map(b => ({
           <div><span class="block text-fg-muted">Region</span><strong class="font-mono text-fg-strong">{{ b.region }}</strong></div>
         </div>
         <div class="flex items-center justify-between pt-2 text-fg-muted text-xs">
-          <span class="font-mono">{{ b.visibility }} · {{ b.byoCdn || 'cdnhq.org' }}</span>
+          <button type="button" @click="copyEndpoint('{{ b.cdnEndpoint }}/')" class="font-mono hover:text-fg-strong">Copy CDN URL</button>
           <a href="/dashboard/media" class="font-semibold text-accent hover:underline">Browse media &rarr;</a>
         </div>
       </article>
