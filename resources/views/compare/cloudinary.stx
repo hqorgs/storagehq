@@ -1,0 +1,41 @@
+@extends('layouts/default')
+
+<script server>
+import { cloudinaryComparison } from '../../data/site'
+
+const pageTitle = 'StorageHQ vs Cloudinary'
+const pageDescription = 'Keep your media in your own S3, Google Cloud Storage, Hetzner, or R2 buckets with clean cdnhq.org URLs and zero ffmpeg.'
+const canonicalPath = '/compare/cloudinary'
+const navActive = '/compare/cloudinary'
+</script>
+
+@section('content')
+<section class="mx-auto px-4 py-16 space-y-10 sm:px-6 max-w-5xl">
+  <div class="space-y-3 max-w-2xl">
+    <p class="font-mono text-accent text-xs tracking-wider uppercase">Honest Comparison</p>
+    <h1 class="font-bold text-4xl text-fg-strong tracking-tight">StorageHQ vs Cloudinary</h1>
+    <p class="text-base text-fg-muted">Cloudinary bundles storage and transforms behind proprietary credit tiers. StorageHQ connects directly to the S3, GCS, Hetzner, R2, and B2 buckets you already own and fronts them with clean cdnhq.org links or your own CDN.</p>
+  </div>
+
+  <div class="overflow-hidden bg-panel border border-line rounded-panel">
+    <table class="w-full text-left text-sm">
+      <thead class="text-fg-muted text-xs tracking-wider uppercase bg-surface border-b border-line">
+        <tr>
+          <th class="px-5 py-3.5">Capability</th>
+          <th class="px-5 py-3.5 text-fg-strong">StorageHQ + cdnhq.org</th>
+          <th class="px-5 py-3.5">Cloudinary</th>
+        </tr>
+      </thead>
+      <tbody class="divide-line divide-y">
+        @foreach(cloudinaryComparison as row)
+          <tr>
+            <td class="px-5 py-4 font-medium text-fg-strong">{{ row.capability }}</td>
+            <td class="px-5 py-4 text-fg">{{ row.storagehq }}</td>
+            <td class="px-5 py-4 text-fg-muted">{{ row.cloudinary }}</td>
+          </tr>
+        @endforeach
+      </tbody>
+    </table>
+  </div>
+</section>
+@endsection

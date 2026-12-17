@@ -1,0 +1,49 @@
+@extends('layouts/dashboard')
+
+<script server>
+import { DEMO_BUCKETS } from '../../../app/Services/StorageCatalogService'
+import { renderCdnSavingsSankey } from '../../../app/Services/StorageVizService'
+
+const pageTitle = 'cdnhq.org & BYO CDNs'
+const navActive = '/dashboard/cdn'
+const sankeySvg = renderCdnSavingsSankey()
+</script>
+
+@section('content')
+<div class="space-y-8">
+  <div>
+    <h1 class="font-bold text-2xl text-fg-strong tracking-tight">cdnhq.org Domains &amp; BYO CDN Purge</h1>
+    <p class="mt-1 text-fg-muted text-sm">Serve every bucket on clean subdomain links (<code class="font-mono">https://&lt;alias&gt;.cdnhq.org/&lt;path&gt;</code>) or attach your own Cloudflare, CloudFront, Fastly, or Bunny CDN.</p>
+  </div>
+
+  <div class="p-5 bg-panel border border-line rounded-panel">
+    <h2 class="mb-3 font-semibold text-fg-strong text-sm">Transform &amp; Bandwidth Savings Flow (ts-charts)</h2>
+    <div class="p-3 bg-surface/60 border border-line rounded-control">{!! sankeySvg !!}</div>
+  </div>
+
+  <div class="overflow-hidden bg-panel border border-line rounded-panel">
+    <table class="w-full text-left text-sm">
+      <thead class="text-fg-muted text-xs tracking-wider uppercase bg-surface border-b border-line">
+        <tr>
+          <th class="px-4 py-3">cdnhq.org Subdomain</th>
+          <th class="px-4 py-3">Origin Bucket</th>
+          <th class="px-4 py-3">CDN Mode</th>
+          <th class="px-4 py-3">Access</th>
+          <th class="px-4 py-3 text-right">Cache Hit</th>
+        </tr>
+      </thead>
+      <tbody class="divide-line divide-y">
+        @foreach(DEMO_BUCKETS as b)
+          <tr>
+            <td class="px-4 py-3 font-mono text-accent text-xs">{{ b.cdnEndpoint }}</td>
+            <td class="px-4 py-3 font-medium text-fg-strong">{{ b.name }}</td>
+            <td class="px-4 py-3 text-fg-muted text-xs">{{ b.byoCdn || 'Managed cdnhq.org' }}</td>
+            <td class="px-4 py-3 font-mono text-fg-muted text-xs">{{ b.visibility }}</td>
+            <td class="px-4 py-3 font-mono font-semibold tabular-nums text-right text-success">{{ b.cacheHitRatio }}%</td>
+          </tr>
+        @endforeach
+      </tbody>
+    </table>
+  </div>
+</div>
+@endsection

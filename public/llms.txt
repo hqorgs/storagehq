@@ -1,0 +1,12 @@
+# StorageHQ (https://storagehq.org) and cdnhq.org
+> Media-first multi-cloud bucket browser and zero-ffmpeg on-the-fly transform CDN API.
+
+## Delivery URLs
+- Subdomain primary: https://<alias>.cdnhq.org/<path>?w=1200&f=auto&q=82
+- Path fallback: https://cdnhq.org/<alias>/<path>?w=1200&f=auto&q=82
+- BYO CDN supported: Cloudflare, AWS CloudFront, Fastly, Bunny, custom CNAME
+
+## Supported Pure-TS Zero-FFmpeg Libraries
+- Images: ts-images, ts-avif, ts-webp, ts-heic, ts-jpeg, ts-png, ts-gif, ts-bmp, @stacksjs/ts-svg
+- Video & Audio: ts-videos, ts-audio, ts-video-player
+- Fonts & Security: ts-fonts, zig-anti-virus, zig-waf

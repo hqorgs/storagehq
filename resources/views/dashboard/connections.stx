@@ -1,0 +1,43 @@
+@extends('layouts/dashboard')
+
+<script server>
+const pageTitle = 'Storage Connections'
+const navActive = '/dashboard/connections'
+</script>
+
+@section('content')
+<div class="space-y-8">
+  <div>
+    <h1 class="font-bold text-2xl text-fg-strong tracking-tight">Connect Object Storage Providers</h1>
+    <p class="mt-1 text-fg-muted text-sm">Powered by ts-cloud's unified ObjectStorageAdapter. Connect any S3-compatible bucket or native Google Cloud Storage project.</p>
+  </div>
+
+  <div class="grid gap-5 grid-cols-1 md:grid-cols-2 lg:grid-cols-3">
+    <div class="flex flex-col gap-3 items-start p-6 bg-panel border border-line rounded-panel">
+      <ProviderBadge provider="aws" />
+      <h2 class="font-semibold text-base text-fg-strong">Amazon S3</h2>
+      <p class="text-fg-muted text-sm">SigV4 native client with byte-range streaming, multipart uploads, CORS editor, and presigned URLs.</p>
+    </div>
+    <div class="flex flex-col gap-3 items-start p-6 bg-panel border border-line rounded-panel">
+      <ProviderBadge provider="gcp" />
+      <h2 class="font-semibold text-base text-fg-strong">Google Cloud Storage</h2>
+      <p class="text-fg-muted text-sm">Native GCS JSON API via Service Account JSON (V4 signed URLs) or S3-interop HMAC keys.</p>
+    </div>
+    <div class="flex flex-col gap-3 items-start p-6 bg-panel border border-line rounded-panel">
+      <ProviderBadge provider="hetzner" />
+      <h2 class="font-semibold text-base text-fg-strong">Hetzner Object Storage</h2>
+      <p class="text-fg-muted text-sm">First-class fsn1, nbg1, and hel1 EU endpoints (`*.your-objectstorage.com`) with zero egress surprise.</p>
+    </div>
+    <div class="flex flex-col gap-3 items-start p-6 bg-panel border border-line rounded-panel">
+      <ProviderBadge provider="r2" />
+      <h2 class="font-semibold text-base text-fg-strong">Cloudflare R2</h2>
+      <p class="text-fg-muted text-sm">Zero-egress global buckets paired seamlessly with cdnhq.org or your Cloudflare zone.</p>
+    </div>
+    <div class="flex flex-col gap-3 items-start p-6 bg-panel border border-line rounded-panel">
+      <ProviderBadge provider="backblaze" />
+      <h2 class="font-semibold text-base text-fg-strong">Backblaze B2 &amp; Custom S3</h2>
+      <p class="text-fg-muted text-sm">Backblaze B2, DigitalOcean Spaces, Wasabi, MinIO, or any S3-compatible endpoint.</p>
+    </div>
+  </div>
+</div>
+@endsection

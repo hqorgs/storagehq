@@ -1,0 +1,83 @@
+@extends('layouts/dashboard')
+
+<script server>
+import { formatBytes } from '../../../app/Billing/limits'
+import { getStorageOverview } from '../../../app/Services/StorageCatalogService'
+import { renderBucketResidencyMap, renderStorageTreemap } from '../../../app/Services/StorageVizService'
+
+const pageTitle = 'All Buckets'
+const navActive = '/dashboard'
+const overview = getStorageOverview()
+const mapSvg = renderBucketResidencyMap(overview.buckets)
+const treemapSvg = renderStorageTreemap(overview.buckets)
+const buckets = overview.buckets.map(b => ({
+  ...b,
+  sizeLabel: formatBytes(b.totalBytes),
+}))
+</script>
+
+@section('content')
+<div class="space-y-8">
+  <div>
+    <h1 class="font-bold text-2xl text-fg-strong tracking-tight">Multi-Cloud Buckets</h1>
+    <p class="mt-1 text-fg-muted text-sm">Every bucket across AWS S3, Google Cloud Storage, Hetzner Object Storage, Cloudflare R2, and Backblaze B2 in one streamlined console.</p>
+  </div>
+
+  <div class="grid gap-4 grid-cols-2 lg:grid-cols-4">
+    <div class="p-5 bg-panel border border-line rounded-panel">
+      <p class="font-medium text-fg-muted text-xs tracking-wider uppercase">Buckets Connected</p>
+      <p class="mt-1 font-bold tabular-nums text-2xl text-fg-strong">{{ overview.totals.buckets }}</p>
+      <p class="mt-1 text-fg-muted text-xs">Across {{ overview.totals.providers }} providers</p>
+    </div>
+    <div class="p-5 bg-panel border border-line rounded-panel">
+      <p class="font-medium text-fg-muted text-xs tracking-wider uppercase">Indexed Storage</p>
+      <p class="mt-1 font-bold tabular-nums text-2xl text-fg-strong">{{ formatBytes(overview.totals.totalBytes) }}</p>
+      <p class="mt-1 tabular-nums text-fg-muted text-xs">{{ overview.totals.totalObjects.toLocaleString() }} objects</p>
+    </div>
+    <div class="p-5 bg-panel border border-line rounded-panel">
+      <p class="font-medium text-fg-muted text-xs tracking-wider uppercase">cdnhq.org Cache Hit</p>
+      <p class="mt-1 font-bold tabular-nums text-2xl text-success">{{ overview.totals.avgHitRatio }}%</p>
+      <p class="mt-1 text-fg-muted text-xs">-{{ overview.totals.avgSavingsPercent }}% avg byte reduction</p>
+    </div>
+    <div class="p-5 bg-panel border border-line rounded-panel">
+      <p class="font-medium text-fg-muted text-xs tracking-wider uppercase">Monthly Transforms</p>
+      <p class="mt-1 font-bold tabular-nums text-2xl text-accent">{{ overview.totals.monthlyTransforms.toLocaleString() }}</p>
+      <p class="mt-1 text-fg-muted text-xs">100% zero-ffmpeg pure TS</p>
+    </div>
+  </div>
+
+  <div class="grid gap-6 grid-cols-1 lg:grid-cols-12">
+    <div class="lg:col-span-7 p-5 bg-panel border border-line rounded-panel">
+      <h2 class="mb-3 font-semibold text-fg-strong text-sm">Bucket Residency &amp; Edge Map (ts-maps)</h2>
+      <div class="p-3 bg-surface/60 border border-line rounded-control">{!! mapSvg !!}</div>
+    </div>
+    <div class="lg:col-span-5 p-5 bg-panel border border-line rounded-panel">
+      <h2 class="mb-3 font-semibold text-fg-strong text-sm">Storage Footprint Breakdown (ts-charts)</h2>
+      <div class="p-3 bg-surface/60 border border-line rounded-control">{!! treemapSvg !!}</div>
+    </div>
+  </div>
+
+  <div class="grid gap-4 grid-cols-1 md:grid-cols-2 lg:grid-cols-3">
+    @foreach(buckets as b)
+      <article class="flex flex-col gap-3 p-5 bg-panel border border-line rounded-panel hover:border-line-strong transition-colors">
+        <div class="flex gap-2 items-start justify-between">
+          <div>
+            <h3 class="font-semibold text-fg-strong">{{ b.name }}</h3>
+            <p class="mt-0.5 font-mono text-accent text-xs">{{ b.alias }}.cdnhq.org</p>
+          </div>
+          <ProviderBadge :provider="b.provider" />
+        </div>
+        <div class="grid gap-2 grid-cols-3 pt-2 tabular-nums text-xs border-line border-t">
+          <div><span class="block text-fg-muted">Size</span><strong class="text-fg-strong">{{ b.sizeLabel }}</strong></div>
+          <div><span class="block text-fg-muted">Objects</span><strong class="text-fg-strong">{{ b.objectCount.toLocaleString() }}</strong></div>
+          <div><span class="block text-fg-muted">Region</span><strong class="font-mono text-fg-strong">{{ b.region }}</strong></div>
+        </div>
+        <div class="flex items-center justify-between pt-2 text-fg-muted text-xs">
+          <span class="font-mono">{{ b.visibility }} · {{ b.byoCdn || 'cdnhq.org' }}</span>
+          <a href="/dashboard/media" class="font-semibold text-accent hover:underline">Browse media &rarr;</a>
+        </div>
+      </article>
+    @endforeach
+  </div>
+</div>
+@endsection

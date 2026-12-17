@@ -1,0 +1,51 @@
+@extends('layouts/dashboard')
+
+<script server>
+import { formatBytes } from '../../../app/Billing/limits'
+import { DEMO_ASSETS } from '../../../app/Services/StorageCatalogService'
+
+const pageTitle = 'Media Studio'
+const navActive = '/dashboard/media'
+const assets = DEMO_ASSETS.map(a => ({
+  ...a,
+  sizeLabel: formatBytes(a.sizeBytes),
+}))
+</script>
+
+@section('content')
+<div class="space-y-8">
+  <div class="flex flex-wrap gap-4 items-end justify-between">
+    <div>
+      <h1 class="font-bold text-2xl text-fg-strong tracking-tight">Media Studio &amp; Asset Gallery</h1>
+      <p class="mt-1 text-fg-muted text-sm">Rich previews for images, videos, audio waveforms, SVGs, and variable fonts with instant cdnhq.org transform URLs.</p>
+    </div>
+    <a href="/tools/image-optimizer" class="inline-flex gap-1.5 items-center px-3.5 py-2 font-semibold text-accent-ink text-xs bg-accent-solid hover:bg-accent-solid-hover rounded-control">
+      <i class="h-4 w-4 i-hugeicons-magic-wand-01"></i> Open Transform Studio
+    </a>
+  </div>
+
+  <div class="grid gap-5 grid-cols-1 md:grid-cols-2 lg:grid-cols-3">
+    @foreach(assets as asset)
+      <article class="flex overflow-hidden flex-col bg-panel border border-line rounded-panel">
+        <div class="flex relative items-center justify-center h-44" style="background: {{ asset.dominantColor }};">
+          <span class="absolute left-3 top-3 px-2 py-0.5 font-mono text-[11px] text-white uppercase bg-black/55 rounded-pill backdrop-blur">{{ asset.mediaKind }}</span>
+          <span class="absolute right-3 top-3 px-2 py-0.5 font-mono text-[11px] text-emerald-200 bg-emerald-500/20 border border-emerald-400/30 rounded-pill">AV: {{ asset.scanStatus }}</span>
+          <div class="px-4 text-center text-white">
+            <i class="{{ asset.mediaKind === 'video' ? 'i-hugeicons-video-02' : asset.mediaKind === 'audio' ? 'i-hugeicons-music-note-03' : asset.mediaKind === 'font' ? 'i-hugeicons-text-font' : 'i-hugeicons-image-02' }} w-9 h-9 mx-auto opacity-90"></i>
+            <p class="mt-2 font-mono text-xs opacity-85">{{ asset.width ? asset.width + 'x' + asset.height : (asset.codec || asset.mimeType) }}</p>
+          </div>
+        </div>
+        <div class="flex flex-1 flex-col gap-3 justify-between p-4">
+          <div>
+            <h2 class="font-semibold text-fg-strong text-sm truncate">{{ asset.filename }}</h2>
+            <p class="mt-0.5 font-mono text-fg-muted text-xs">{{ asset.bucketAlias }}.cdnhq.org · {{ asset.sizeLabel }}</p>
+          </div>
+          <div class="p-2.5 break-all font-mono text-[11px] text-accent bg-surface border border-line rounded-control">
+            {{ asset.optimizedUrl }}
+          </div>
+        </div>
+      </article>
+    @endforeach
+  </div>
+</div>
+@endsection

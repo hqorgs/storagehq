@@ -1,0 +1,43 @@
+@extends('layouts/default')
+
+<script server>
+import { apiReferenceRows } from '../../data/site'
+
+const pageTitle = 'On-the-Fly URL Query API'
+const pageDescription = 'Transform images, videos, audio, SVGs, and fonts on the fly using clean cdnhq.org URL query parameters with zero ffmpeg.'
+const canonicalPath = '/docs/api'
+const navActive = '/docs/api'
+</script>
+
+@section('content')
+<section class="mx-auto px-4 py-16 space-y-10 sm:px-6 max-w-6xl">
+  <div class="space-y-3 max-w-3xl">
+    <p class="font-mono text-accent text-xs tracking-wider uppercase">Zero-FFmpeg Media API</p>
+    <h1 class="font-bold text-4xl text-fg-strong tracking-tight">On-the-Fly Query Parameters on cdnhq.org</h1>
+    <p class="text-base text-fg-muted">Every bucket alias works at <code class="px-1.5 py-0.5 font-mono text-fg-strong bg-surface rounded">https://&lt;alias&gt;.cdnhq.org/&lt;key&gt;</code> (and path fallback <code class="px-1.5 py-0.5 font-mono text-fg-strong bg-surface rounded">https://cdnhq.org/&lt;alias&gt;/&lt;key&gt;</code>). Transforms are cached immutably by SHA-256 and deduplicated via singleflight.</p>
+  </div>
+
+  <div class="overflow-hidden bg-panel border border-line rounded-panel">
+    <table class="w-full text-left text-sm">
+      <thead class="text-fg-muted text-xs tracking-wider uppercase bg-surface border-b border-line">
+        <tr>
+          <th class="px-5 py-3.5">Media</th>
+          <th class="px-5 py-3.5">Query Parameters</th>
+          <th class="px-5 py-3.5">Pure-TS Engine</th>
+          <th class="px-5 py-3.5">Result</th>
+        </tr>
+      </thead>
+      <tbody class="divide-line divide-y">
+        @foreach(apiReferenceRows as row)
+          <tr>
+            <td class="px-5 py-4 font-semibold text-fg-strong">{{ row.media }}</td>
+            <td class="px-5 py-4 font-mono text-accent text-xs">{{ row.param }}</td>
+            <td class="px-5 py-4 font-mono text-fg-muted text-xs">{{ row.engine }}</td>
+            <td class="px-5 py-4 text-fg-muted">{{ row.effect }}</td>
+          </tr>
+        @endforeach
+      </tbody>
+    </table>
+  </div>
+</section>
+@endsection

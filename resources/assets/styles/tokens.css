@@ -1,0 +1,223 @@
+/*
+ * StorageHQ design tokens (Glacier Cerulean accent on ultra-neutral media-first matte surfaces).
+ * Keeps UI chrome completely neutral behind user photography, video, vector art, and fonts.
+ */
+
+@font-face {
+  font-family: 'Geist';
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: swap;
+  src: url('/assets/fonts/geist/geist-latin.woff2') format('woff2');
+}
+
+@font-face {
+  font-family: 'Geist Mono';
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: swap;
+  src: url('/assets/fonts/geist/geist-mono-latin.woff2') format('woff2');
+}
+
+:root {
+  color-scheme: light;
+
+  --sthq-font-sans: 'Geist', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --sthq-font-mono: 'Geist Mono', ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace;
+
+  --sthq-text-xs: 0.75rem;
+  --sthq-leading-xs: 1rem;
+  --sthq-text-sm: 0.875rem;
+  --sthq-leading-sm: 1.25rem;
+  --sthq-text-base: 1rem;
+  --sthq-leading-base: 1.5rem;
+  --sthq-text-lg: 1.125rem;
+  --sthq-leading-lg: 1.75rem;
+  --sthq-text-xl: 1.25rem;
+  --sthq-leading-xl: 1.75rem;
+  --sthq-text-2xl: 1.5rem;
+  --sthq-leading-2xl: 2rem;
+  --sthq-text-3xl: 1.875rem;
+  --sthq-leading-3xl: 2.25rem;
+  --sthq-text-4xl: 2.25rem;
+  --sthq-leading-4xl: 2.5rem;
+  --sthq-text-5xl: 3rem;
+  --sthq-leading-5xl: 1.08;
+
+  --sthq-radius-control: 0.5rem;
+  --sthq-radius-panel: 0.75rem;
+  --sthq-radius-pill: 9999px;
+
+  --sthq-shadow-xs: 0 1px 2px 0 rgb(10 15 24 / 0.04);
+  --sthq-shadow-sm: 0 1px 3px 0 rgb(10 15 24 / 0.07), 0 1px 2px -1px rgb(10 15 24 / 0.06);
+  --sthq-shadow-md: 0 4px 10px -2px rgb(10 15 24 / 0.07), 0 2px 4px -2px rgb(10 15 24 / 0.05);
+  --sthq-shadow-lg: 0 12px 24px -6px rgb(10 15 24 / 0.11), 0 4px 8px -4px rgb(10 15 24 / 0.07);
+  --sthq-shadow-xl: 0 24px 48px -12px rgb(10 15 24 / 0.16);
+
+  --sthq-color-fg: #111317;
+  --sthq-color-fg-strong: #090b0e;
+  --sthq-color-fg-muted: #525866;
+  --sthq-color-fg-soft: #646b7a;
+  --sthq-color-fg-subtle: #949ba8;
+
+  --sthq-color-page: #fafafa;
+  --sthq-color-content: #ffffff;
+  --sthq-color-panel: #ffffff;
+  --sthq-color-field: #ffffff;
+  --sthq-color-surface: #f4f5f7;
+  --sthq-color-surface-raised: #eceef2;
+  --sthq-color-surface-sunken: #e4e7ec;
+  --sthq-color-surface-hover: #edf0f4;
+  --sthq-color-surface-raised-hover: #e2e6ec;
+  --sthq-color-surface-sunken-hover: #d7dce4;
+  --sthq-color-field-hover: #f8f9fb;
+  --sthq-color-inverse: #111317;
+  --sthq-color-inverse-ink: #fafafa;
+
+  --sthq-color-line: #e5e7eb;
+  --sthq-color-line-strong: #cdd2da;
+  --sthq-color-line-hover: #b3bac6;
+  --sthq-color-link: #0284c7;
+  --sthq-color-link-hover: #0369a1;
+
+  --sthq-color-accent: #0284c7;
+  --sthq-color-accent-solid: #0284c7;
+  --sthq-color-accent-solid-hover: #0369a1;
+  --sthq-color-accent-ink: #ffffff;
+  --sthq-color-accent-soft: #e0f2fe;
+  --sthq-color-accent-soft-ink: #075985;
+
+  --sthq-color-info: #0284c7;
+  --sthq-color-info-solid: #0284c7;
+  --sthq-color-info-solid-hover: #0369a1;
+  --sthq-color-info-ink: #ffffff;
+  --sthq-color-info-soft: #e0f2fe;
+  --sthq-color-info-soft-ink: #075985;
+
+  --sthq-color-success: #047857;
+  --sthq-color-success-solid: #059669;
+  --sthq-color-success-solid-hover: #047857;
+  --sthq-color-success-ink: #ffffff;
+  --sthq-color-success-soft: #d1fae5;
+  --sthq-color-success-soft-ink: #065f46;
+
+  --sthq-color-warning: #b45309;
+  --sthq-color-warning-solid: #d97706;
+  --sthq-color-warning-solid-hover: #b45309;
+  --sthq-color-warning-ink: #ffffff;
+  --sthq-color-warning-soft: #fef3c7;
+  --sthq-color-warning-soft-ink: #92400e;
+
+  --sthq-color-danger: #be123c;
+  --sthq-color-danger-solid: #e11d48;
+  --sthq-color-danger-solid-hover: #be123c;
+  --sthq-color-danger-ink: #ffffff;
+  --sthq-color-danger-soft: #ffe4e6;
+  --sthq-color-danger-soft-ink: #9f1239;
+  --sthq-color-danger-fg: #be123c;
+  --sthq-color-danger-line: #fda4af;
+
+  --sthq-color-secondary: #374151;
+  --sthq-color-secondary-solid: #1f2937;
+  --sthq-color-secondary-solid-hover: #111827;
+  --sthq-color-secondary-ink: #f9fafb;
+  --sthq-color-secondary-soft: #eceef2;
+  --sthq-color-secondary-soft-ink: #374151;
+}
+
+.dark {
+  color-scheme: dark;
+
+  --sthq-color-fg: #f1f4f8;
+  --sthq-color-fg-strong: #ffffff;
+  --sthq-color-fg-muted: #9aa3b2;
+  --sthq-color-fg-soft: #8590a2;
+  --sthq-color-fg-subtle: #5d6678;
+
+  --sthq-color-page: #0a0b0d;
+  --sthq-color-content: #0f1115;
+  --sthq-color-panel: #13161b;
+  --sthq-color-field: #181c23;
+  --sthq-color-surface: #15181f;
+  --sthq-color-surface-raised: #1d222b;
+  --sthq-color-surface-sunken: #0d0f13;
+  --sthq-color-surface-hover: #1f2530;
+  --sthq-color-surface-raised-hover: #262d3a;
+  --sthq-color-surface-sunken-hover: #141820;
+  --sthq-color-field-hover: #1e232c;
+  --sthq-color-inverse: #f1f4f8;
+  --sthq-color-inverse-ink: #0a0b0d;
+
+  --sthq-color-line: #222731;
+  --sthq-color-line-strong: #323947;
+  --sthq-color-line-hover: #475063;
+  --sthq-color-link: #38bdf8;
+  --sthq-color-link-hover: #7dd3fc;
+
+  --sthq-color-accent: #38bdf8;
+  --sthq-color-accent-solid: #0284c7;
+  --sthq-color-accent-solid-hover: #0ea5e9;
+  --sthq-color-accent-ink: #ffffff;
+  --sthq-color-accent-soft: #0c293d;
+  --sthq-color-accent-soft-ink: #7dd3fc;
+
+  --sthq-color-info: #38bdf8;
+  --sthq-color-info-solid: #0284c7;
+  --sthq-color-info-solid-hover: #0ea5e9;
+  --sthq-color-info-ink: #ffffff;
+  --sthq-color-info-soft: #0c293d;
+  --sthq-color-info-soft-ink: #7dd3fc;
+
+  --sthq-color-success: #34d399;
+  --sthq-color-success-solid: #059669;
+  --sthq-color-success-solid-hover: #10b981;
+  --sthq-color-success-ink: #ffffff;
+  --sthq-color-success-soft: #063527;
+  --sthq-color-success-soft-ink: #6ee7b7;
+
+  --sthq-color-warning: #fbbf24;
+  --sthq-color-warning-solid: #d97706;
+  --sthq-color-warning-solid-hover: #f59e0b;
+  --sthq-color-warning-ink: #0a0b0d;
+  --sthq-color-warning-soft: #3a2308;
+  --sthq-color-warning-soft-ink: #fde68a;
+
+  --sthq-color-danger: #fb7185;
+  --sthq-color-danger-solid: #e11d48;
+  --sthq-color-danger-solid-hover: #f43f5e;
+  --sthq-color-danger-ink: #ffffff;
+  --sthq-color-danger-soft: #3b0d17;
+  --sthq-color-danger-soft-ink: #fda4af;
+  --sthq-color-danger-fg: #fb7185;
+  --sthq-color-danger-line: #881337;
+
+  --sthq-color-secondary: #cbd5e1;
+  --sthq-color-secondary-solid: #1e293b;
+  --sthq-color-secondary-solid-hover: #334155;
+  --sthq-color-secondary-ink: #f8fafc;
+  --sthq-color-secondary-soft: #1d222b;
+  --sthq-color-secondary-soft-ink: #cbd5e1;
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+.alpha-checker {
+  background-image:
+    linear-gradient(45deg, rgb(128 128 128 / 0.14) 25%, transparent 25%),
+    linear-gradient(-45deg, rgb(128 128 128 / 0.14) 25%, transparent 25%),
+    linear-gradient(45deg, transparent 75%, rgb(128 128 128 / 0.14) 75%),
+    linear-gradient(-45deg, transparent 75%, rgb(128 128 128 / 0.14) 75%);
+  background-size: 16px 16px;
+  background-position: 0 0, 0 8px, 8px -8px, -8px 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

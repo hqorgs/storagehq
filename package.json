@@ -1,9 +1,22 @@
 {
   "name": "storagehq",
   "type": "module",
-  "version": "0.0.0",
+  "version": "1.0.0",
   "private": true,
-  "description": "Storagehq",
+  "description": "StorageHQ - Media-first multi-cloud bucket manager and zero-ffmpeg on-the-fly CDN API on cdnhq.org.",
+  "author": "Chris Breuer <chris@stacksjs.com>",
+  "contributors": [
+    "Chris Breuer <chris@stacksjs.com>"
+  ],
+  "license": "MIT",
+  "homepage": "https://storagehq.org",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/hqorgs/storagehq.git"
+  },
+  "bugs": {
+    "url": "https://github.com/hqorgs/storagehq/issues"
+  },
   "engines": {
     "bun": "1.4.4"
   },
@@ -60,14 +73,20 @@
     "build:desktop": "./buddy build:desktop"
   },
   "dependencies": {
-    "@stacksjs/stx": "0.2.1030",
-    "stacks": "^0.75.852",
+    "@stacksjs/actions": "^0.75.852",
     "@stacksjs/env": "^0.75.852",
     "@stacksjs/path": "^0.75.852",
-    "@stacksjs/actions": "^0.75.852"
+    "@stacksjs/stx": "0.2.1030",
+    "@stacksjs/ts-cloud": "^0.16.188",
+    "@stacksjs/ts-svg": "^0.1.8",
+    "@ts-charts/plot": "^0.2.9",
+    "stacks": "^0.75.852",
+    "ts-audio": "^0.3.0",
+    "ts-images": "^0.3.0",
+    "ts-maps": "^0.7.3",
+    "ts-videos": "^0.6.0"
   },
   "workspaces": [
-    "storage/framework",
     "storage/framework/libs/*",
     "storage/framework/views/*"
   ],
@@ -86,7 +105,7 @@
     "bun-plugin-stx": "0.2.1030"
   },
   "overrides": {
-    "ts-images": "0.2.36",
+    "ts-images": "0.3.0",
     "@stacksjs/ts-svg": "0.1.8"
   }
 }

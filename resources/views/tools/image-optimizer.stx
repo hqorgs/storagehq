@@ -1,0 +1,84 @@
+@extends('layouts/default')
+
+<script server>
+const pageTitle = 'Free Pure-TS Image Optimizer & URL Builder'
+const pageDescription = 'Preview live pure-TypeScript ts-images transformations and generate responsive cdnhq.org URLs and HTML picture tags.'
+const canonicalPath = '/tools/image-optimizer'
+const navActive = '/tools/image-optimizer'
+</script>
+
+<script client>
+const w = state(800)
+const h = state(450)
+const q = state(80)
+const fmt = state('webp')
+const gray = state(false)
+const blur = state(0)
+
+const livePreviewSrc = derived(() => {
+  const params = new URLSearchParams({
+    w: String(w()),
+    h: String(h()),
+    fit: 'cover',
+    f: fmt(),
+    q: String(q()),
+  })
+  if (gray()) params.set('grayscale', '1')
+  if (blur() > 0) params.set('blur', String(blur()))
+  return `/api/cdn/media/sample.png?${params.toString()}`
+})
+
+const cdnSnippet = derived(() => {
+  const qs = livePreviewSrc().split('?')[1] || ''
+  return `https://media.cdnhq.org/editorial/hero.png?${qs}`
+})
+</script>
+
+@section('content')
+<section class="mx-auto px-4 py-16 space-y-10 sm:px-6 max-w-5xl">
+  <div class="space-y-3 max-w-2xl">
+    <p class="font-mono text-accent text-xs tracking-wider uppercase">Free Live Tool · Powered by ts-images</p>
+    <h1 class="font-bold text-4xl text-fg-strong tracking-tight">Pure-TS Image Transform Playground</h1>
+    <p class="text-base text-fg-muted">Every preview below is encoded on demand by StorageHQ's zero-ffmpeg <code class="font-mono">ts-images</code> endpoint.</p>
+  </div>
+
+  <div class="grid gap-6 grid-cols-1 lg:grid-cols-12">
+    <div class="lg:col-span-5 p-6 space-y-4 bg-panel border border-line rounded-panel">
+      <div>
+        <div class="flex justify-between text-xs"><label class="font-medium text-fg-strong">Width</label><span class="font-mono" x-text="w() + 'px'">800px</span></div>
+        <input type="range" min="120" max="1200" step="40" :value="w()" @input="w.set(Number($event.target.value))" class="mt-1.5 w-full accent-sky-600" />
+      </div>
+      <div>
+        <div class="flex justify-between text-xs"><label class="font-medium text-fg-strong">Height</label><span class="font-mono" x-text="h() + 'px'">450px</span></div>
+        <input type="range" min="120" max="900" step="30" :value="h()" @input="h.set(Number($event.target.value))" class="mt-1.5 w-full accent-sky-600" />
+      </div>
+      <div>
+        <div class="flex justify-between text-xs"><label class="font-medium text-fg-strong">Quality</label><span class="font-mono" x-text="q()">80</span></div>
+        <input type="range" min="20" max="100" step="5" :value="q()" @input="q.set(Number($event.target.value))" class="mt-1.5 w-full accent-sky-600" />
+      </div>
+      <div>
+        <div class="flex justify-between text-xs"><label class="font-medium text-fg-strong">Blur Sigma</label><span class="font-mono" x-text="blur()">0</span></div>
+        <input type="range" min="0" max="12" step="1" :value="blur()" @input="blur.set(Number($event.target.value))" class="mt-1.5 w-full accent-sky-600" />
+      </div>
+      <div class="flex items-center justify-between pt-2">
+        <select :value="fmt()" @change="fmt.set($event.target.value)" class="px-3 py-1.5 font-mono text-fg-strong text-xs bg-field border border-line-strong rounded-control">
+          <option value="webp">webp</option>
+          <option value="png">png</option>
+          <option value="jpeg">jpeg</option>
+        </select>
+        <label class="inline-flex gap-2 items-center font-medium text-fg-strong text-xs">
+          <input type="checkbox" :checked="gray()" @change="gray.set($event.target.checked)" />
+          Grayscale
+        </label>
+      </div>
+    </div>
+
+    <div class="lg:col-span-7 space-y-4">
+      <div class="flex items-center justify-center p-4 min-h-[260px] bg-panel border border-line rounded-panel alpha-checker">
+        <img :src="livePreviewSrc()" alt="Live ts-images transformed output" class="max-h-72 border border-line rounded-control shadow-md" />
+      </div>
+      <div class="p-4 break-all font-mono text-accent text-xs bg-surface border border-line rounded-control" x-text="cdnSnippet()"></div>
+    </div>
+  </div>
+</section>
+@endsection

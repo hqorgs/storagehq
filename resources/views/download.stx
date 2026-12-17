@@ -1,0 +1,25 @@
+@extends('layouts/default')
+
+<script server>
+const pageTitle = 'StorageHQ for macOS'
+const pageDescription = 'Pure native macOS desktop bucket browser and media studio built with Craft AppKit and STX. Under 20 MB with Finder drag-and-drop.'
+const canonicalPath = '/download'
+const navActive = '/download'
+</script>
+
+@section('content')
+<section class="mx-auto px-4 py-16 sm:px-6 max-w-5xl">
+  <div class="p-8 space-y-5 sm:p-12 text-sky-50 border border-line rounded-panel" style="background: linear-gradient(135deg, #080c10 0%, #0e2233 52%, #184566 100%);">
+    <div class="inline-flex gap-2 items-center px-3 py-1 font-mono text-xs bg-white/10 rounded-pill">
+      <i class="h-3.5 w-3.5 i-hugeicons-apple"></i>
+      <span>Craft Native AppKit · Finder DropZone · Under 20 MB</span>
+    </div>
+    <h1 class="font-bold text-4xl tracking-tight">StorageHQ.app for macOS</h1>
+    <p class="max-w-2xl leading-relaxed text-sky-100/85">Drop images, videos, audio, or entire folders from Finder straight onto StorageHQ.app. It scans with zig-anti-virus, uploads directly to S3, GCS, Hetzner, R2, or B2, and copies your clean https://alias.cdnhq.org link to the clipboard.</p>
+    <div class="flex flex-wrap gap-3 pt-2">
+      <a href="https://github.com/hqorgs/storagehq/releases" class="px-5 py-2.5 font-semibold text-slate-950 text-sm bg-sky-400 hover:bg-sky-300 rounded-control transition-colors">Download StorageHQ.dmg</a>
+      <code class="px-4 py-2.5 font-mono text-sm bg-black/40 border border-white/15 rounded-control">pantry install hqorgs/storagehq</code>
+    </div>
+  </div>
+</section>
+@endsection

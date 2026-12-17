@@ -1,0 +1,12 @@
+<script server>
+const href = String($props.href ?? '/')
+const compact = Boolean($props.compact ?? false)
+</script>
+<a href="{{ href }}" class="inline-flex gap-2.5 items-center text-fg-strong hover:opacity-90 transition-opacity">
+  <span class="inline-flex items-center justify-center h-8 w-8 rounded-lg shadow-sm" style="background: linear-gradient(135deg, #080c10 0%, #0e263b 52%, #0284c7 100%);">
+    <i class="h-4 w-4 text-sky-200 i-hugeicons-folder-02"></i>
+  </span>
+  @if(!compact)
+    <span class="font-semibold text-base tracking-tight">Storage<span class="text-accent">HQ</span></span>
+  @endif
+</a>
