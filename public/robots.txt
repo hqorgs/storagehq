@@ -1,0 +1,6 @@
+User-agent: *
+Allow: /
+Disallow: /api/uploads
+Disallow: /api/sign-url
+
+Sitemap: https://storagehq.org/sitemap.xml

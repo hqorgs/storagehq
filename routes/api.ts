@@ -9,24 +9,27 @@ import {
 } from '../app/Delivery/CdnGatewayService'
 import { DEMO_ASSETS, DEMO_BUCKETS, getStorageOverview } from '../app/Services/StorageCatalogService'
 import { renderImageRgbHistogramSvg } from '../app/Services/StorageVizService'
+import {
+  getSigningKeyState,
+  insertCustomDomain,
+  insertDynamicBucket,
+  insertPurgeLog,
+  insertUploadedAsset,
+  listCustomDomains,
+  listDynamicBuckets,
+  listPurgeLogs,
+  listUploadedAssets,
+  rotateSigningKeyState,
+} from '../app/Support/state-store'
 
-const dynamicBuckets: BucketRecord[] = []
-const dynamicAssets: MediaAssetRecord[] = []
-const purgeLog: Array<{ id: string, alias: string, paths: string[], provider: string, purgedAt: string }> = []
-const customDomains: Array<{ id: string, hostname: string, alias: string, cnameTarget: string, tlsStatus: 'active' | 'pending_dns', createdAt: string }> = [
-  { id: 'dom-1', hostname: 'assets.stacksjs.com', alias: 'media', cnameTarget: 'media.cdnhq.org', tlsStatus: 'active', createdAt: '2026-12-02T00:00:00Z' },
-]
-let activeSigningKeyId = 'key_cdnhq_01'
-let activeSigningKeyRotatedAt = '2026-12-01T00:00:00Z'
-
-route.get('/health', () => response.json({ ok: true, service: 'storagehq', cdn: 'cdnhq.org', version: '1.0.0-rc.2' }))
+route.get('/health', () => response.json({ ok: true, service: 'storagehq', cdn: 'cdnhq.org', version: '1.0.0-rc.3', storage: 'sqlite-wal' }))
 
 route.get('/plans', () => response.json({ data: STORAGE_PLAN_LIST }))
 
 route.get('/buckets', () => {
   const overview = getStorageOverview()
-  const allBuckets = [...overview.buckets, ...dynamicBuckets]
-  const allAssets = [...dynamicAssets, ...overview.assets]
+  const allBuckets = [...overview.buckets, ...listDynamicBuckets()]
+  const allAssets = [...listUploadedAssets(), ...overview.assets]
   return response.json({
     data: {
       ...overview,
@@ -36,7 +39,7 @@ route.get('/buckets', () => {
         ...overview.totals,
         buckets: allBuckets.length,
       },
-      purgeLog: purgeLog.slice(-10).reverse(),
+      purgeLog: listPurgeLogs(10),
     },
   })
 })
@@ -69,7 +72,7 @@ route.post('/buckets', (request: any) => {
     malwareScan: true,
     cacheHitRatio: 98.4,
   }
-  dynamicBuckets.push(record)
+  insertDynamicBucket(record)
   return response.json({ ok: true, data: record }, 201)
 })
 
@@ -77,7 +80,7 @@ route.get('/assets', (request: any) => {
   const bucket = request?.get?.('bucket')
   const kind = request?.get?.('kind')
   const q = String(request?.get?.('q') ?? '').toLowerCase().trim()
-  let items = [...dynamicAssets, ...DEMO_ASSETS]
+  let items = [...listUploadedAssets(), ...DEMO_ASSETS]
   if (bucket && bucket !== 'all') items = items.filter(a => a.bucketAlias === bucket)
   if (kind && kind !== 'all') items = items.filter(a => a.mediaKind === kind)
   if (q) items = items.filter(a => a.filename.toLowerCase().includes(q) || a.key.toLowerCase().includes(q))
@@ -142,7 +145,7 @@ route.post('/uploads', async (request: any) => {
     optimizedUrl,
     updatedAt: new Date().toISOString(),
   }
-  dynamicAssets.unshift(asset)
+  insertUploadedAsset(asset)
   return response.json({
     ok: true,
     data: asset,
@@ -169,10 +172,6 @@ route.get('/assets/{id}/histogram', async (request: any) => {
   })
 })
 
-/**
- * Live zero-ffmpeg On-the-Fly Media Transform Endpoint.
- * Serves both path-scoped `/api/cdn/{alias}/{key}` and `*.cdnhq.org` subdomain traffic.
- */
 route.get('/cdn/{alias}/{key}', async (request: any) => {
   const url = new URL(request?.url || 'https://cdnhq.org/media/demo.png')
   const resolved = resolveCdnRoute(request?.headers?.get?.('host') || 'cdnhq.org', url.pathname)
@@ -212,7 +211,7 @@ route.post('/cdn/purge', (request: any) => {
   const paths = Array.isArray(body.paths) && body.paths.length > 0
     ? body.paths.map((p: unknown) => String(p))
     : [String(body.path || '/*')]
-  const bucket = [...DEMO_BUCKETS, ...dynamicBuckets].find(b => b.alias === alias)
+  const bucket = [...DEMO_BUCKETS, ...listDynamicBuckets()].find(b => b.alias === alias)
   const entry = {
     id: `prg-${Date.now().toString(36)}`,
     alias,
@@ -220,13 +219,13 @@ route.post('/cdn/purge', (request: any) => {
     provider: bucket?.byoCdn || 'Managed cdnhq.org Edge',
     purgedAt: new Date().toISOString(),
   }
-  purgeLog.push(entry)
+  insertPurgeLog(entry)
   return response.json({ ok: true, data: entry })
 })
 
 route.get('/cdn/domains', () => response.json({
-  data: customDomains,
-  signingKey: { keyId: activeSigningKeyId, rotatedAt: activeSigningKeyRotatedAt },
+  data: listCustomDomains(),
+  signingKey: getSigningKeyState(),
 }))
 
 route.post('/cdn/domains', (request: any) => {
@@ -244,18 +243,14 @@ route.post('/cdn/domains', (request: any) => {
     tlsStatus: 'pending_dns' as const,
     createdAt: new Date().toISOString(),
   }
-  customDomains.push(domain)
+  insertCustomDomain(domain)
   return response.json({ ok: true, data: domain }, 201)
 })
 
-route.post('/cdn/signing-key/rotate', () => {
-  activeSigningKeyId = `key_cdnhq_${Date.now().toString(36).slice(-4)}`
-  activeSigningKeyRotatedAt = new Date().toISOString()
-  return response.json({
-    ok: true,
-    signingKey: { keyId: activeSigningKeyId, rotatedAt: activeSigningKeyRotatedAt },
-  })
-})
+route.post('/cdn/signing-key/rotate', () => response.json({
+  ok: true,
+  signingKey: rotateSigningKeyState(),
+}))
 
 route.post('/url-builder', (request: any) => {
   const body = (typeof request?.all === 'function' ? request.all() : {}) as Record<string, any>
@@ -282,12 +277,12 @@ route.post('/sign-url', (request: any) => {
     signingSecret: secret,
     expiresAtUnix,
   })
-  return response.json({ ok: true, url, expiresAtUnix, keyId: activeSigningKeyId })
+  return response.json({ ok: true, url, expiresAtUnix, keyId: getSigningKeyState().keyId })
 })
 
 route.get('/openapi.json', () => response.json({
   openapi: '3.1.0',
-  info: { title: 'StorageHQ & cdnhq.org API', version: '1.0.0-rc.2', description: 'Multi-cloud bucket console and zero-ffmpeg on-the-fly media transform API on cdnhq.org.' },
+  info: { title: 'StorageHQ & cdnhq.org API', version: '1.0.0-rc.3', description: 'Multi-cloud bucket console and zero-ffmpeg on-the-fly media transform API on cdnhq.org (SQLite WAL backed).' },
   servers: [{ url: 'https://storagehq.org/api' }],
   paths: {
     '/health': { get: { summary: 'Service health check' } },
@@ -321,9 +316,6 @@ route.get('/llms.txt', () => new Response([
   '- MCP Server: https://storagehq.org/api/mcp',
 ].join('\n'), { status: 200, headers: { 'content-type': 'text/plain; charset=utf-8' } }))
 
-/**
- * Authenticated MCP Server endpoint (JSON-RPC 2.0) for AI coding agents.
- */
 route.post('/mcp', (request: any) => {
   const body = (typeof request?.all === 'function' ? request.all() : {}) as {
     id?: string | number
@@ -366,8 +358,8 @@ route.post('/mcp', (request: any) => {
         : toolName === 'purge_cdn'
           ? { purged: true, alias: args.alias || 'media', path: args.path || '/*', at: new Date().toISOString() }
           : toolName === 'search_media'
-            ? { assets: [...dynamicAssets, ...DEMO_ASSETS] }
-            : { buckets: [...DEMO_BUCKETS, ...dynamicBuckets] }
+            ? { assets: [...listUploadedAssets(), ...DEMO_ASSETS] }
+            : { buckets: [...DEMO_BUCKETS, ...listDynamicBuckets()] }
 
     return response.json({
       jsonrpc: '2.0',

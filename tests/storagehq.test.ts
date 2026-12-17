@@ -8,6 +8,7 @@ import {
 } from '../app/Delivery/CdnGatewayService'
 import { DEMO_BUCKETS, getStorageOverview } from '../app/Services/StorageCatalogService'
 import { renderBucketResidencyMap, renderCdnSavingsSankey, renderImageRgbHistogramSvg, renderStorageTreemap } from '../app/Services/StorageVizService'
+import { getSigningKeyState, listCustomDomains, rotateSigningKeyState } from '../app/Support/state-store'
 import { roleCan, teamCan } from '../app/Support/team-permissions'
 
 describe('StorageHQ & cdnhq.org zero-ffmpeg media engine', () => {
@@ -101,5 +102,10 @@ describe('StorageHQ & cdnhq.org zero-ffmpeg media engine', () => {
     expect(roleCan('viewer', 'objects.delete')).toBe(false)
     expect(roleCan('editor', 'cdn.purge')).toBe(true)
     expect(teamCan('cdn.purge')).toBe('team:owner,admin,editor')
+
+    process.env.STORAGEHQ_STATE_DB = ':memory:'
+    expect(listCustomDomains().length).toBeGreaterThanOrEqual(1)
+    const rotated = rotateSigningKeyState()
+    expect(getSigningKeyState().keyId).toBe(rotated.keyId)
   })
 })

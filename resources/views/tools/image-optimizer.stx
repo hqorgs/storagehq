@@ -2,7 +2,7 @@
 
 <script server>
 const pageTitle = 'Free Pure-TS Image Optimizer & URL Builder'
-const pageDescription = 'Preview live pure-TypeScript ts-images transformations and generate responsive cdnhq.org URLs and HTML picture tags.'
+const pageDescription = 'Preview live pure-TypeScript ts-images transformations and generate responsive cdnhq.org URLs, HTML picture tags, STX components, Next.js loaders, and curl commands.'
 const canonicalPath = '/tools/image-optimizer'
 const navActive = '/tools/image-optimizer'
 </script>
@@ -14,6 +14,17 @@ const q = state(80)
 const fmt = state('webp')
 const gray = state(false)
 const blur = state(0)
+const snippetTab = state<'url' | 'picture' | 'stx' | 'nextjs' | 'curl'>('url')
+const copied = state(false)
+
+function applyPreset(pw: number, ph: number, pf: string, pq: number, pbw = false, pblur = 0) {
+  w.set(pw)
+  h.set(ph)
+  fmt.set(pf)
+  q.set(pq)
+  gray.set(pbw)
+  blur.set(pblur)
+}
 
 const livePreviewSrc = derived(() => {
   const params = new URLSearchParams({
@@ -28,36 +39,72 @@ const livePreviewSrc = derived(() => {
   return `/api/cdn/media/sample.png?${params.toString()}`
 })
 
-const cdnSnippet = derived(() => {
+const cdnUrl = derived(() => {
   const qs = livePreviewSrc().split('?')[1] || ''
   return `https://media.cdnhq.org/editorial/hero.png?${qs}`
 })
+
+const activeSnippet = derived(() => {
+  const url = cdnUrl()
+  if (snippetTab() === 'picture') {
+    return `<picture>\n  <source srcset="${url.replace(/f=\w+/, 'f=avif')}" type="image/avif" />\n  <source srcset="${url.replace(/f=\w+/, 'f=webp')}" type="image/webp" />\n  <img src="${url}" width="${w()}" height="${h()}" loading="lazy" alt="Optimized asset" />\n</picture>`
+  }
+  if (snippetTab() === 'stx') {
+    return `<CdnImage alias="media" src="editorial/hero.png" :w="${w()}" :h="${h()}" f="${fmt()}" :q="${q()}"${gray() ? ' :grayscale="true"' : ''}${blur() > 0 ? ` :blur="${blur()}"` : ''} alt="Optimized asset" />`
+  }
+  if (snippetTab() === 'nextjs') {
+    return `export default function cdnhqLoader({ src, width, quality }) {\n  return \`https://media.cdnhq.org/\${src}?w=\${width}&f=auto&q=\${quality || ${q()}}\`\n}`
+  }
+  if (snippetTab() === 'curl') {
+    return `curl -I -H "Accept: image/avif,image/webp,*/*" "${url}"`
+  }
+  return url
+})
+
+async function copyActiveSnippet() {
+  try {
+    await navigator.clipboard.writeText(activeSnippet())
+    copied.set(true)
+    setTimeout(() => copied.set(false), 2000)
+  }
+  catch {
+    copied.set(true)
+  }
+}
 </script>
 
 @section('content')
-<section class="mx-auto px-4 py-16 space-y-10 sm:px-6 max-w-5xl">
-  <div class="space-y-3 max-w-2xl">
+<section class="flex flex-col gap-10 mx-auto px-4 py-16 sm:px-6 max-w-5xl">
+  <div class="flex flex-col gap-3 max-w-2xl">
     <p class="font-mono text-accent text-xs tracking-wider uppercase">Free Live Tool · Powered by ts-images</p>
     <h1 class="font-bold text-4xl text-fg-strong tracking-tight">Pure-TS Image Transform Playground</h1>
     <p class="text-base text-fg-muted">Every preview below is encoded on demand by StorageHQ's zero-ffmpeg <code class="font-mono">ts-images</code> endpoint.</p>
   </div>
 
+  <div class="flex flex-wrap gap-2 items-center">
+    <span class="mr-1 text-fg-muted text-xs">Presets:</span>
+    <button type="button" @click="applyPreset(1200, 630, 'webp', 82, false, 0)" class="px-3 py-1.5 font-mono text-xs bg-panel hover:bg-surface border border-line rounded-control">OpenGraph 1200x630</button>
+    <button type="button" @click="applyPreset(320, 320, 'webp', 84, false, 0)" class="px-3 py-1.5 font-mono text-xs bg-panel hover:bg-surface border border-line rounded-control">Avatar 320x320</button>
+    <button type="button" @click="applyPreset(960, 540, 'png', 85, true, 0)" class="px-3 py-1.5 font-mono text-xs bg-panel hover:bg-surface border border-line rounded-control">Editorial B&amp;W</button>
+    <button type="button" @click="applyPreset(640, 360, 'png', 75, false, 6)" class="px-3 py-1.5 font-mono text-xs bg-panel hover:bg-surface border border-line rounded-control">Blur Backdrop</button>
+  </div>
+
   <div class="grid gap-6 grid-cols-1 lg:grid-cols-12">
-    <div class="lg:col-span-5 p-6 space-y-4 bg-panel border border-line rounded-panel">
+    <div class="flex flex-col gap-4 lg:col-span-5 p-6 bg-panel border border-line rounded-panel">
       <div>
-        <div class="flex justify-between text-xs"><label class="font-medium text-fg-strong">Width</label><span class="font-mono" x-text="w() + 'px'">800px</span></div>
+        <div class="flex justify-between text-xs"><label class="font-medium text-fg-strong">Width</label><span class="font-mono text-accent" :text="w() + 'px'">800px</span></div>
         <input type="range" min="120" max="1200" step="40" :value="w()" @input="w.set(Number($event.target.value))" class="mt-1.5 w-full accent-sky-600" />
       </div>
       <div>
-        <div class="flex justify-between text-xs"><label class="font-medium text-fg-strong">Height</label><span class="font-mono" x-text="h() + 'px'">450px</span></div>
+        <div class="flex justify-between text-xs"><label class="font-medium text-fg-strong">Height</label><span class="font-mono text-accent" :text="h() + 'px'">450px</span></div>
         <input type="range" min="120" max="900" step="30" :value="h()" @input="h.set(Number($event.target.value))" class="mt-1.5 w-full accent-sky-600" />
       </div>
       <div>
-        <div class="flex justify-between text-xs"><label class="font-medium text-fg-strong">Quality</label><span class="font-mono" x-text="q()">80</span></div>
+        <div class="flex justify-between text-xs"><label class="font-medium text-fg-strong">Quality</label><span class="font-mono text-accent" :text="q()">80</span></div>
         <input type="range" min="20" max="100" step="5" :value="q()" @input="q.set(Number($event.target.value))" class="mt-1.5 w-full accent-sky-600" />
       </div>
       <div>
-        <div class="flex justify-between text-xs"><label class="font-medium text-fg-strong">Blur Sigma</label><span class="font-mono" x-text="blur()">0</span></div>
+        <div class="flex justify-between text-xs"><label class="font-medium text-fg-strong">Blur Sigma</label><span class="font-mono text-accent" :text="blur()">0</span></div>
         <input type="range" min="0" max="12" step="1" :value="blur()" @input="blur.set(Number($event.target.value))" class="mt-1.5 w-full accent-sky-600" />
       </div>
       <div class="flex items-center justify-between pt-2">
@@ -66,18 +113,32 @@ const cdnSnippet = derived(() => {
           <option value="png">png</option>
           <option value="jpeg">jpeg</option>
         </select>
-        <label class="inline-flex gap-2 items-center font-medium text-fg-strong text-xs">
+        <label class="inline-flex gap-2 items-center font-medium text-fg-strong text-xs cursor-pointer">
           <input type="checkbox" :checked="gray()" @change="gray.set($event.target.checked)" />
           Grayscale
         </label>
       </div>
     </div>
 
-    <div class="lg:col-span-7 space-y-4">
-      <div class="flex items-center justify-center p-4 min-h-[260px] bg-panel border border-line rounded-panel alpha-checker">
-        <img :src="livePreviewSrc()" alt="Live ts-images transformed output" class="max-h-72 border border-line rounded-control shadow-md" />
+    <div class="flex flex-col gap-4 lg:col-span-7">
+      <div class="flex items-center justify-center p-4 min-h-[240px] bg-panel border border-line rounded-panel alpha-checker">
+        <img :src="livePreviewSrc()" alt="Live ts-images transformed output" class="max-h-64 border border-line rounded-control shadow-md" />
       </div>
-      <div class="p-4 break-all font-mono text-accent text-xs bg-surface border border-line rounded-control" x-text="cdnSnippet()"></div>
+      <div class="overflow-hidden bg-panel border border-line rounded-panel">
+        <div class="flex flex-wrap gap-1.5 items-center justify-between px-3 py-2 bg-surface border-b border-line">
+          <div class="flex flex-wrap gap-1">
+            <button type="button" @click="snippetTab.set('url')" class="px-2 py-1 font-mono text-[11px] rounded" :class="snippetTab() === 'url' ? 'bg-accent-soft text-accent-soft-ink' : 'text-fg-muted hover:text-fg-strong'">URL</button>
+            <button type="button" @click="snippetTab.set('picture')" class="px-2 py-1 font-mono text-[11px] rounded" :class="snippetTab() === 'picture' ? 'bg-accent-soft text-accent-soft-ink' : 'text-fg-muted hover:text-fg-strong'">&lt;picture&gt;</button>
+            <button type="button" @click="snippetTab.set('stx')" class="px-2 py-1 font-mono text-[11px] rounded" :class="snippetTab() === 'stx' ? 'bg-accent-soft text-accent-soft-ink' : 'text-fg-muted hover:text-fg-strong'">STX</button>
+            <button type="button" @click="snippetTab.set('nextjs')" class="px-2 py-1 font-mono text-[11px] rounded" :class="snippetTab() === 'nextjs' ? 'bg-accent-soft text-accent-soft-ink' : 'text-fg-muted hover:text-fg-strong'">Next.js</button>
+            <button type="button" @click="snippetTab.set('curl')" class="px-2 py-1 font-mono text-[11px] rounded" :class="snippetTab() === 'curl' ? 'bg-accent-soft text-accent-soft-ink' : 'text-fg-muted hover:text-fg-strong'">curl</button>
+          </div>
+          <button type="button" @click="copyActiveSnippet()" class="px-2.5 py-1 font-semibold text-accent-ink text-xs bg-accent-solid hover:bg-accent-solid-hover rounded">
+            <span :text="copied() ? 'Copied' : 'Copy'">Copy</span>
+          </button>
+        </div>
+        <pre class="overflow-x-auto p-4 font-mono text-accent text-xs" :text="activeSnippet()"></pre>
+      </div>
     </div>
   </div>
 </section>

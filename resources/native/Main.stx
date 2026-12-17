@@ -177,6 +177,27 @@ async function purgeBucket(alias: string): Promise<void> {
   }
 }
 
+async function pickAndUploadFile(): Promise<void> {
+  const targetAlias = selectedBucket() === 'all' ? 'media' : selectedBucket()
+  try {
+    const res = await fetch('/api/desktop/pick-file', {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({ alias: targetAlias }),
+    })
+    const body = await res.json()
+    if (body.ok && body.data) {
+      assets.set([body.data, ...assets()])
+      selectedAssetId.set(body.data.id)
+      activeTab.set('gallery')
+      showToast(`Uploaded ${body.data.filename} & copied cdnhq.org URL`)
+    }
+  }
+  catch {
+    showToast('Could not open Finder picker')
+  }
+}
+
 async function refreshStorage(): Promise<void> {
   try {
     const [bRes, dRes] = await Promise.all([
@@ -258,7 +279,10 @@ onMount(() => {
     </View>
 
     <View class="flex-col gap-[6px]">
-      <Text class="px-[6px] text-[10px]" style="color: #9AA3B2" :text="'v1.0.0-rc.2 · Zero FFmpeg'" />
+      <Text class="px-[6px] text-[10px]" style="color: #9AA3B2" :text="'v1.0.0-rc.3 · Zero FFmpeg'" />
+      <Pressable @click="pickAndUploadFile()" class="items-center justify-center h-[32px] rounded-[8px]" style="background-color: #0369A1">
+        <Text class="font-semibold text-[12px]" style="color: #E0F2FE" :text="'Pick File from Finder'" />
+      </Pressable>
       <Pressable @click="refreshStorage()" class="items-center justify-center h-[32px] rounded-[8px]" style="background-color: #0284C7">
         <Text class="font-semibold text-[12px]" style="color: #FFFFFF" :text="'Sync Buckets'" />
       </Pressable>

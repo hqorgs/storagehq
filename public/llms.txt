@@ -1,12 +1,19 @@
-# StorageHQ (https://storagehq.org) and cdnhq.org
-> Media-first multi-cloud bucket browser and zero-ffmpeg on-the-fly transform CDN API.
+# StorageHQ & cdnhq.org (https://storagehq.org)
 
-## Delivery URLs
-- Subdomain primary: https://<alias>.cdnhq.org/<path>?w=1200&f=auto&q=82
-- Path fallback: https://cdnhq.org/<alias>/<path>?w=1200&f=auto&q=82
-- BYO CDN supported: Cloudflare, AWS CloudFront, Fastly, Bunny, custom CNAME
+> Media-first multi-cloud bucket console (AWS S3, Google Cloud Storage, Hetzner Object Storage, Cloudflare R2, Backblaze B2) with zero-ffmpeg on-the-fly URL query APIs at https://<alias>.cdnhq.org/<path>.
 
-## Supported Pure-TS Zero-FFmpeg Libraries
-- Images: ts-images, ts-avif, ts-webp, ts-heic, ts-jpeg, ts-png, ts-gif, ts-bmp, @stacksjs/ts-svg
-- Video & Audio: ts-videos, ts-audio, ts-video-player
-- Fonts & Security: ts-fonts, zig-anti-virus, zig-waf
+## Install Notarized macOS App (Craft AppKit, Zero Electron)
+- Pantry: `pantry install storagehq.org`
+- GitHub Releases: https://github.com/hqorgs/storagehq/releases
+
+## Zero-FFmpeg Transform URLs
+- Subdomain primary: `https://<alias>.cdnhq.org/<key>?w=1200&fit=cover&focus=0.5,0.3&f=auto&q=82`
+- Path fallback: `https://cdnhq.org/<alias>/<key>?...`
+- Video poster & trim (ts-videos): `?poster=1&at=3.5&w=800&f=webp`
+- Audio waveform SVG (ts-audio): `?waveform=1&samples=160&f=svg`
+
+## APIs & Agent Integration
+- Live Query API Docs & Playground: https://storagehq.org/docs/api
+- Free Pure-TS Image Optimizer: https://storagehq.org/tools/image-optimizer
+- OpenAPI 3.1 Spec: https://storagehq.org/api/openapi.json
+- MCP Server (JSON-RPC 2.0): https://storagehq.org/api/mcp

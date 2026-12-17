@@ -1,22 +1,27 @@
-import process from 'node:process'
-import { schedule } from '@stacksjs/scheduler'
+import { getStorageOverview } from './Services/StorageCatalogService'
 
 /**
- * **Scheduler**
- *
- * Define your scheduled tasks here. Jobs, actions, and shell commands
- * can all be scheduled with a fluent, expressive API.
- *
- * @see https://docs.stacksjs.com/scheduling
+ * StorageHQ scheduled background tasks.
+ * Syncs multi-cloud bucket metrics across AWS S3, GCS, Hetzner, R2, and B2
+ * and tracks cdnhq.org edge cache hit ratios.
  */
-export default function (): void {
-  // Run a custom action every five minutes
-  // schedule.action('CleanupTempFiles').everyFiveMinutes()
-
-  // Run a shell command daily at midnight
-  // schedule.command('echo "Daily maintenance complete"').daily()
+export default {
+  jobs: [
+    {
+      name: 'storagehq:sync-bucket-catalog',
+      schedule: '*/10 * * * *',
+      description: 'Refresh object counts, storage bytes, and residency across connected buckets',
+      handler: () => {
+        getStorageOverview()
+      },
+    },
+    {
+      name: 'storagehq:edge-cache-digest',
+      schedule: '0 * * * *',
+      description: 'Aggregate cdnhq.org derivative cache hit rates and byte savings',
+      handler: () => {
+        getStorageOverview()
+      },
+    },
+  ],
 }
-
-process.on('SIGINT', () => {
-  schedule.gracefulShutdown().then(() => process.exit(0))
-})
