@@ -22,6 +22,9 @@ import { site } from '../data/site'
         <li><a href="/docs/api" class="hover:text-fg-strong">On-the-Fly Query API</a></li>
         <li><a href="/tools/image-optimizer" class="hover:text-fg-strong">Free Image Optimizer</a></li>
         <li><a href="/compare/cloudinary" class="hover:text-fg-strong">StorageHQ vs Cloudinary</a></li>
+        <li><a href="/compare/imgix" class="hover:text-fg-strong">StorageHQ vs Imgix</a></li>
+        <li><a href="/compare/cloudflare-images" class="hover:text-fg-strong">StorageHQ vs Cloudflare Images</a></li>
+        <li><a href="/compare/uploadthing" class="hover:text-fg-strong">StorageHQ vs UploadThing</a></li>
         <li><a href="/pricing" class="hover:text-fg-strong">Pricing &amp; Self-Host</a></li>
       </ul>
     </div>

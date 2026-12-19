@@ -6,10 +6,29 @@ import {
   resolveCdnRoute,
   verifyCdnSignature,
 } from '../app/Delivery/CdnGatewayService'
+import { inspectImageBuffer } from '../app/Services/MediaInspectorService'
+import { generateResponsiveCodegen } from '../app/Services/ResponsiveCodegenService'
 import { DEMO_BUCKETS, getStorageOverview } from '../app/Services/StorageCatalogService'
 import { renderBucketResidencyMap, renderCdnSavingsSankey, renderImageRgbHistogramSvg, renderStorageTreemap } from '../app/Services/StorageVizService'
-import { getSigningKeyState, listCustomDomains, rotateSigningKeyState } from '../app/Support/state-store'
+import { signStorageWebhook } from '../app/Support/security-guard'
+import {
+  appendAuditLog,
+  deleteTransformPreset,
+  getBucketPolicy,
+  getSigningKeyState,
+  getTransformPreset,
+  listAuditLogs,
+  listBucketPolicies,
+  listCustomDomains,
+  listStorageWebhooks,
+  listTransformPresets,
+  rotateSigningKeyState,
+  upsertBucketPolicy,
+  upsertTransformPreset,
+} from '../app/Support/state-store'
 import { roleCan, teamCan } from '../app/Support/team-permissions'
+import { StorageHQClient } from '../packages/storagehq-sdk/src/index'
+import { verifyHqWebhookReplay } from '../routes/hq-provision'
 
 describe('StorageHQ & cdnhq.org zero-ffmpeg media engine', () => {
   it('resolves both subdomain (<alias>.cdnhq.org) and path fallback routes', () => {
@@ -90,7 +109,64 @@ describe('StorageHQ & cdnhq.org zero-ffmpeg media engine', () => {
     expect(new TextDecoder().decode(audWave.body)).toContain('<svg')
   })
 
-  it('renders bucket residency map, storage treemap, savings Sankey, RGB histogram, and enforces RBAC', async () => {
+  it('inspects image buffers via ts-images for 5-swatch palette, WCAG contrast, aspect ratio, and privacy audit', async () => {
+    const png = await generateSampleMediaPng(160, 100)
+    const report = await inspectImageBuffer(png)
+    expect(report.width).toBe(160)
+    expect(report.height).toBe(100)
+    expect(report.aspectRatio).toBe('8:5')
+    expect(report.palette.length).toBeGreaterThanOrEqual(1)
+    expect(report.palette[0]!.hex).toMatch(/^#[0-9a-f]{6}$/)
+    expect(report.palette[0]!.wcagContrastRatio).toBeGreaterThan(1)
+    expect(['#ffffff', '#0f172a']).toContain(report.palette[0]!.recommendedTextColor)
+    expect(report.privacyAudit.exifStrippedOnEdge).toBe(true)
+    expect(report.privacyAudit.gpsMetadataRemoved).toBe(true)
+  })
+
+  it('generates responsive AVIF/WebP/fallback codegen snippets for HTML, STX, Next.js, Vue, and curl', () => {
+    const out = generateResponsiveCodegen({
+      alias: 'media',
+      key: 'editorial/alpine-ridge.png',
+      widths: [320, 640, 1280],
+      quality: 84,
+      alt: 'Alpine ridge',
+    })
+    expect(out.primaryUrl).toContain('https://media.cdnhq.org/editorial/alpine-ridge.png')
+    expect(out.avifSrcset).toContain('f=avif')
+    expect(out.webpSrcset).toContain('f=webp')
+    expect(out.snippets.htmlPicture).toContain('<picture>')
+    expect(out.snippets.stx).toContain('<CdnImage')
+    expect(out.snippets.nextjsLoader).toContain('cdnhqLoader')
+    expect(out.snippets.vue).toContain('<template>')
+    expect(out.snippets.curl).toContain('curl -sI')
+  })
+
+  it('builds URLs, HMAC signed URLs, picture HTML, and verifies webhooks with @storagehq/sdk', () => {
+    const secret = 'sdk-signing-secret-123'
+    const client = new StorageHQClient({ signingSecret: secret })
+
+    const subUrl = client.url('media', '/hero.png', { preset: 'og-card', f: 'auto' })
+    expect(subUrl).toBe('https://media.cdnhq.org/hero.png?f=auto&preset=og-card')
+
+    const pathUrl = client.url('media', 'hero.png', { w: 800 }, { subdomain: false })
+    expect(pathUrl).toBe('https://cdnhq.org/media/hero.png?w=800')
+
+    const signed = client.signedUrl('studio', 'portraits/founder.png', { w: 640, f: 'webp' }, 300)
+    const verified = verifyCdnSignature('studio', 'portraits/founder.png', new URL(signed).searchParams, secret)
+    expect(verified.valid).toBe(true)
+
+    const pic = client.pictureHtml('media', 'hero.png', { alt: 'Hero', widths: [400, 800] })
+    expect(pic).toContain('image/avif')
+    expect(pic).toContain('400w')
+
+    const now = 1_765_000_000
+    const body = '{"event":"asset.uploaded"}'
+    const signedWh = signStorageWebhook(body, secret, now)
+    expect(StorageHQClient.verifyWebhookSignature(body, signedWh.timestamp, signedWh.signature, secret, now)).toBe(true)
+    expect(verifyHqWebhookReplay(body, signedWh.timestamp, signedWh.signature, secret, now)).toBe(true)
+  })
+
+  it('persists presets, bucket policies, webhooks, audit logs, maps/charts, and enforces RBAC', async () => {
     const overview = getStorageOverview()
     expect(overview.totals.buckets).toBeGreaterThanOrEqual(5)
     expect(renderBucketResidencyMap(DEMO_BUCKETS)).toContain('<svg')
@@ -107,5 +183,47 @@ describe('StorageHQ & cdnhq.org zero-ffmpeg media engine', () => {
     expect(listCustomDomains().length).toBeGreaterThanOrEqual(1)
     const rotated = rotateSigningKeyState()
     expect(getSigningKeyState().keyId).toBe(rotated.keyId)
+
+    // Presets CRUD
+    expect(listTransformPresets().length).toBeGreaterThanOrEqual(5)
+    upsertTransformPreset({
+      slug: 'social-square',
+      name: 'Social Square',
+      description: '1080x1080 square card',
+      width: 1080,
+      height: 1080,
+      fit: 'cover',
+      format: 'auto',
+      quality: 84,
+      createdAt: new Date().toISOString(),
+    })
+    expect(getTransformPreset('social-square')?.width).toBe(1080)
+    expect(deleteTransformPreset('social-square')).toBe(true)
+
+    // Bucket policies
+    expect(listBucketPolicies().length).toBeGreaterThanOrEqual(2)
+    upsertBucketPolicy({
+      alias: 'eu-assets',
+      corsOrigins: ['https://stacksjs.com'],
+      corsMethods: ['GET', 'HEAD'],
+      cacheTtlSeconds: 604_800,
+      strictPresetsOnly: true,
+      allowedWidths: [320, 640, 1200],
+      hotlinkAllowlist: ['stacksjs.com'],
+      malwareQuarantine: true,
+      signedUrlsRequired: false,
+      updatedAt: new Date().toISOString(),
+    })
+    expect(getBucketPolicy('eu-assets')?.strictPresetsOnly).toBe(true)
+
+    // Webhooks & Audit logs
+    expect(listStorageWebhooks().length).toBeGreaterThanOrEqual(1)
+    const aud = appendAuditLog({
+      actor: 'test-runner',
+      action: 'preset.created',
+      target: 'social-square',
+      detail: 'Verified SQLite audit trail',
+    })
+    expect(listAuditLogs(10).some(a => a.id === aud.id)).toBe(true)
   })
 })

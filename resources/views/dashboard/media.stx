@@ -36,6 +36,8 @@ const uploadBucket = state('media')
 const uploading = state(false)
 const uploadedSnippet = state('')
 const bulkSelected = state<string[]>([])
+const inspection = state<any | null>(null)
+const inspecting = state(false)
 
 function applyPreset(w: number, f: string, q: number, bw = false) {
   widthPx.set(w)
@@ -121,9 +123,24 @@ const cdnPublicUrl = derived(() => {
   return base
 })
 
-function openStudio(id: string) {
-  selectedId.set(selectedId() === id ? '' : id)
+async function openStudio(id: string) {
+  const next = selectedId() === id ? '' : id
+  selectedId.set(next)
   signedUrl.set('')
+  inspection.set(null)
+  if (!next) return
+  inspecting.set(true)
+  try {
+    const res = await fetch(`/api/assets/${next}/inspect`)
+    const body = await res.json()
+    if (body.ok && body.data) inspection.set(body.data)
+  }
+  catch {
+    // Non-image or unavailable
+  }
+  finally {
+    inspecting.set(false)
+  }
 }
 
 function pickFocalPoint(e: MouseEvent) {
@@ -257,6 +274,42 @@ async function signCurrentUrl() {
             <p class="mb-1.5 font-mono text-[11px] text-fg-muted">Live RGB Histogram (ts-images + ts-charts)</p>
             <img :src="`/api/assets/${selectedAsset().id}/histogram`" alt="RGB Histogram" class="object-contain h-24 w-full" />
           </div>
+          <div class="p-3 bg-surface border border-line rounded-control">
+            <div class="flex gap-2 items-center justify-between mb-2">
+              <p class="font-mono text-[11px] text-fg-muted">5-Swatch Dominant Palette &amp; WCAG Contrast (ts-images)</p>
+              <span :show="inspecting()" class="font-mono text-[10px] text-accent">Analyzing pixels...</span>
+            </div>
+            <template :if="inspection()">
+              <div class="grid gap-1.5 grid-cols-5">
+                <button
+                  :for="sw in inspection().palette"
+                  :key="sw.hex"
+                  type="button"
+                  @click="copySnippet(sw.hex, sw.hex)"
+                  class="flex flex-col gap-0.5 items-center justify-center px-1.5 py-2 text-center border border-line/60 rounded"
+                  :style="`background: ${sw.hex}; color: ${sw.recommendedTextColor};`"
+                >
+                  <span class="font-mono font-semibold text-[10px]" :text="sw.hex"></span>
+                  <span class="font-mono text-[9px] opacity-90" :text="`${sw.wcagContrastRatio}:1`"></span>
+                </button>
+              </div>
+              <div class="flex flex-wrap gap-2 items-center justify-between mt-2.5 text-[10px]">
+                <div class="flex flex-wrap gap-1.5 items-center">
+                  <span class="px-1.5 py-0.5 font-mono text-success bg-success/10 border border-success/30 rounded">EXIF Stripped</span>
+                  <span class="px-1.5 py-0.5 font-mono text-success bg-success/10 border border-success/30 rounded">GPS Removed</span>
+                  <span class="px-1.5 py-0.5 font-mono text-fg-muted bg-panel border border-line rounded" :text="`${inspection().aspectRatio} · ${inspection().megapixels} MP`"></span>
+                </div>
+                <button
+                  type="button"
+                  :show="inspection().thumbHashBase64 !== ''"
+                  @click="copySnippet(inspection().thumbHashBase64, 'ThumbHash base64')"
+                  class="px-2 py-0.5 font-mono text-accent bg-panel hover:bg-surface border border-line rounded"
+                >
+                  Copy ThumbHash
+                </button>
+              </div>
+            </template>
+          </div>
         </div>
         <div class="flex flex-col gap-4 lg:col-span-6">
           <div class="flex flex-wrap gap-1.5 items-center">
@@ -300,6 +353,7 @@ async function signCurrentUrl() {
             <button type="button" @click="copySnippet(signedUrl() || cdnPublicUrl(), 'cdnhq.org URL')" class="px-3 py-1.5 font-semibold text-accent-ink text-xs bg-accent-solid hover:bg-accent-solid-hover rounded-control">Copy cdnhq.org URL</button>
             <button type="button" @click="copySnippet(`<picture><source srcset=&quot;${cdnPublicUrl()}&quot; type=&quot;image/avif&quot; /><img src=&quot;${cdnPublicUrl()}&quot; loading=&quot;lazy&quot; alt=&quot;${selectedAsset().filename}&quot; /></picture>`, '<picture> snippet')" class="px-3 py-1.5 font-medium text-fg-strong text-xs bg-surface hover:bg-panel border border-line rounded-control">Copy &lt;picture&gt;</button>
             <button type="button" @click="copySnippet(`<CdnImage alias=&quot;${selectedAsset().bucketAlias}&quot; src=&quot;${selectedAsset().key}&quot; :w=&quot;${widthPx()}&quot; f=&quot;${formatOpt()}&quot; :q=&quot;${qualityOpt()}&quot; alt=&quot;${selectedAsset().filename}&quot; />`, 'STX <CdnImage />')" class="px-3 py-1.5 font-medium text-fg-strong text-xs bg-surface hover:bg-panel border border-line rounded-control">Copy &lt;CdnImage /&gt;</button>
+            <button type="button" @click="copySnippet(`client.url('${selectedAsset().bucketAlias}', '${selectedAsset().key}', { w: ${widthPx()}, f: '${formatOpt()}', q: ${qualityOpt()} })`, '@storagehq/sdk call')" class="px-3 py-1.5 font-medium text-fg-strong text-xs bg-surface hover:bg-panel border border-line rounded-control">Copy SDK</button>
             <button type="button" @click="signCurrentUrl()" class="px-3 py-1.5 font-medium text-fg-strong text-xs bg-surface hover:bg-panel border border-line rounded-control">Generate HMAC Signed URL</button>
             <span :show="copyNotice() !== ''" class="font-medium text-success text-xs" :text="copyNotice()"></span>
           </div>

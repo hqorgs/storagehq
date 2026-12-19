@@ -5,7 +5,7 @@ const pageTitle = 'StorageHQ for macOS'
 const pageDescription = 'Notarized pure-native macOS desktop bucket browser and cdnhq.org media studio built with Craft AppKit and STX. Zero Electron, zero WebView.'
 const canonicalPath = '/download'
 const navActive = '/download'
-const releaseVersion = '1.0.0-rc.3'
+const releaseVersion = '1.0.0-rc.4'
 const dmgUrl = `https://github.com/hqorgs/storagehq/releases/download/v${releaseVersion}/StorageHQ-${releaseVersion}-darwin-arm64.dmg`
 </script>
 

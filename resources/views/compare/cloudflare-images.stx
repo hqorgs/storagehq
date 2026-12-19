@@ -1,0 +1,95 @@
+@extends('layouts/default')
+
+<script server>
+const pageTitle = 'StorageHQ vs Cloudflare Images'
+const pageDescription = 'Compare StorageHQ + cdnhq.org against Cloudflare Images: keep files in your own R2, S3, GCS, or Hetzner buckets with full directory structure, audio/video tools, and MIT self-hosting.'
+const canonicalPath = '/compare/cloudflare-images'
+const navActive = '/compare/cloudflare-images'
+
+const rows = [
+  { capability: 'Original file ownership', storagehq: 'Objects stay in your own R2, S3, GCS, Hetzner, or B2 buckets with real folder keys.', cf: 'Uploaded into opaque Cloudflare Images IDs outside standard buckets.' },
+  { capability: 'URL readability', storagehq: 'https://media.cdnhq.org/editorial/hero.png?w=1200&f=auto or ?preset=og-card.', cf: 'https://imagedelivery.net/<account_hash>/<image_id>/<variant_name>.' },
+  { capability: 'Transform flexibility', storagehq: 'Any query param (?w=, ?h=, ?focus=, ?blur=, ?grayscale=) + named presets + policy guardrails.', cf: 'Fixed named variants unless enabling flexible /cdn-cgi/image resizing.' },
+  { capability: 'Video, audio & SVG', storagehq: 'Unified zero-ffmpeg API for images, video posters/trims, audio waveforms, and SVG optimization.', cf: 'Separate Cloudflare Stream product for video; no audio waveform API.' },
+  { capability: 'Palette, WCAG & ThumbHash', storagehq: 'Built-in 5-swatch color extractor, WCAG contrast ratio, RGB histogram, and ThumbHash API.', cf: 'Not included.' },
+  { capability: 'Native desktop & MCP', storagehq: 'Apple-notarized macOS AppKit app + built-in MCP server for AI agents.', cf: 'Web dashboard and REST API.' },
+]
+</script>
+
+<script client>
+const storedImagesK = state(500)
+const deliveredM = state(15)
+
+const calc = derived(() => {
+  // Cloudflare Images: $5 / 100k stored + $1 / 100k delivered
+  const cfMonthly = Math.round((storedImagesK() / 100) * 5 + deliveredM() * 10)
+  const storageHqTotal = (deliveredM() > 25 ? 79 : 29) + Math.round((storedImagesK() * 0.0005) * 0.015)
+  return {
+    cfMonthly,
+    storageHqTotal,
+    annualSavings: Math.max(0, (cfMonthly - storageHqTotal) * 12),
+  }
+})
+</script>
+
+@section('content')
+<section class="flex flex-col gap-10 mx-auto px-4 py-16 sm:px-6 max-w-5xl">
+  <div class="flex flex-col gap-3 max-w-2xl">
+    <p class="font-mono text-accent text-xs tracking-wider uppercase">Honest Comparison</p>
+    <h1 class="font-bold text-4xl text-fg-strong tracking-tight">StorageHQ vs Cloudflare Images</h1>
+    <p class="text-base text-fg-muted">Cloudflare R2 is great object storage, and StorageHQ connects to R2 directly alongside S3, GCS, Hetzner, and B2. Instead of locking files inside opaque Cloudflare Images IDs, StorageHQ preserves real bucket paths and adds pure-TS on-the-fly transforms.</p>
+  </div>
+
+  <div class="p-6 bg-panel border border-line rounded-panel">
+    <h2 class="mb-4 font-semibold text-base text-fg-strong">Interactive Stored &amp; Delivered Images Calculator</h2>
+    <div class="grid gap-6 grid-cols-1 md:grid-cols-2 mb-6">
+      <div>
+        <label class="block mb-1 text-fg-muted text-xs">Stored Images: <strong class="font-mono text-fg-strong" :text="`${storedImagesK()}k`">500k</strong></label>
+        <input type="range" min="100" max="5000" step="100" :value="storedImagesK()" @input="storedImagesK.set(Number($event.target.value))" class="w-full" />
+      </div>
+      <div>
+        <label class="block mb-1 text-fg-muted text-xs">Images Delivered / mo: <strong class="font-mono text-fg-strong" :text="`${deliveredM()}M`">15M</strong></label>
+        <input type="range" min="1" max="100" step="1" :value="deliveredM()" @input="deliveredM.set(Number($event.target.value))" class="w-full" />
+      </div>
+    </div>
+    <div class="grid gap-4 grid-cols-1 md:grid-cols-3 tabular-nums">
+      <div class="p-4 bg-surface border border-line rounded-control">
+        <p class="text-fg-muted text-xs uppercase">Cloudflare Images</p>
+        <p class="mt-1 font-bold text-2xl text-fg-strong" :text="`$${calc().cfMonthly}/mo`">$175/mo</p>
+        <p class="mt-1 text-fg-muted text-xs">$5/100k stored + $1/100k delivered</p>
+      </div>
+      <div class="p-4 bg-surface border border-accent/40 rounded-control">
+        <p class="text-accent text-xs uppercase">StorageHQ + Your R2 Bucket</p>
+        <p class="mt-1 font-bold text-2xl text-fg-strong" :text="`$${calc().storageHqTotal}/mo`">$29/mo</p>
+        <p class="mt-1 text-fg-muted text-xs">Works with your existing R2 + S3 + Hetzner</p>
+      </div>
+      <div class="p-4 bg-success/10 border border-success/30 rounded-control">
+        <p class="text-success text-xs uppercase">Annualized Savings</p>
+        <p class="mt-1 font-bold text-2xl text-success" :text="`$${calc().annualSavings.toLocaleString()}/yr`">$1,752/yr</p>
+        <p class="mt-1 text-fg-muted text-xs">Zero opaque image IDs</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="overflow-hidden bg-panel border border-line rounded-panel">
+    <table class="w-full text-left text-sm">
+      <thead class="text-fg-muted text-xs tracking-wider uppercase bg-surface border-b border-line">
+        <tr>
+          <th class="px-5 py-3.5">Capability</th>
+          <th class="px-5 py-3.5 text-fg-strong">StorageHQ + cdnhq.org</th>
+          <th class="px-5 py-3.5">Cloudflare Images</th>
+        </tr>
+      </thead>
+      <tbody class="divide-line divide-y">
+        @foreach(rows as row)
+          <tr>
+            <td class="px-5 py-4 font-medium text-fg-strong">{{ row.capability }}</td>
+            <td class="px-5 py-4 text-fg">{{ row.storagehq }}</td>
+            <td class="px-5 py-4 text-fg-muted">{{ row.cf }}</td>
+          </tr>
+        @endforeach
+      </tbody>
+    </table>
+  </div>
+</section>
+@endsection

@@ -1,0 +1,97 @@
+@extends('layouts/default')
+
+<script server>
+const pageTitle = 'StorageHQ vs Imgix'
+const pageDescription = 'Compare StorageHQ + cdnhq.org against Imgix: zero per-origin-image tax, multi-cloud S3/GCS/Hetzner/R2/B2 buckets, pure-TS transforms, and a native macOS app.'
+const canonicalPath = '/compare/imgix'
+const navActive = '/compare/imgix'
+
+const rows = [
+  { capability: 'Origin-image billing', storagehq: '$0 per origin image. Unlimited unique assets in your own buckets.', imgix: 'Per-1,000 origin-image charges that scale linearly with catalog size.' },
+  { capability: 'Multi-cloud bucket support', storagehq: 'AWS S3, Google Cloud Storage, Hetzner Object Storage, Cloudflare R2, Backblaze B2.', imgix: 'S3, GCS, Azure, or Web Proxy sources configured per source.' },
+  { capability: 'Clean short links & BYO CDN', storagehq: 'Instant <alias>.cdnhq.org subdomain + path fallback + BYO Cloudflare/CloudFront/Fastly.', imgix: '*.imgix.net or custom CNAME locked to Imgix CDN.' },
+  { capability: 'Named presets & transform guardrails', storagehq: 'SQLite-backed ?preset=<slug> templates + per-bucket max width/pixel policies.', imgix: 'Source parameter defaults; no self-hosted policy engine.' },
+  { capability: 'Video & audio support', storagehq: 'Zero-ffmpeg ts-videos posters/trims and ts-audio waveform SVGs in one URL.', imgix: 'Separate Video API billing tier.' },
+  { capability: 'Native macOS desktop app', storagehq: 'Apple-notarized Craft AppKit macOS app via pantry install storagehq.org.', imgix: 'Web dashboard only.' },
+  { capability: 'Self-hosting & license', storagehq: 'MIT open source. Self-host on your own server for $0.', imgix: 'Closed-source SaaS only.' },
+]
+</script>
+
+<script client>
+const originImagesK = state(50)
+const bandwidthGb = state(1500)
+
+const calc = derived(() => {
+  // Imgix Growth-style estimate: ~$3/1,000 origin images + ~$0.08/GB CDN bandwidth
+  const imgixMonthly = Math.round(originImagesK() * 3 + bandwidthGb() * 0.08)
+  // StorageHQ Pro ($29) + Hetzner/R2 storage/egress (~$8)
+  const storageHqTotal = (bandwidthGb() > 4000 ? 79 : 29) + Math.round(bandwidthGb() * 0.005)
+  return {
+    imgixMonthly,
+    storageHqTotal,
+    annualSavings: Math.max(0, (imgixMonthly - storageHqTotal) * 12),
+  }
+})
+</script>
+
+@section('content')
+<section class="flex flex-col gap-10 mx-auto px-4 py-16 sm:px-6 max-w-5xl">
+  <div class="flex flex-col gap-3 max-w-2xl">
+    <p class="font-mono text-accent text-xs tracking-wider uppercase">Honest Comparison</p>
+    <h1 class="font-bold text-4xl text-fg-strong tracking-tight">StorageHQ vs Imgix</h1>
+    <p class="text-base text-fg-muted">Imgix charges for every unique origin image touched per month plus CDN bandwidth. StorageHQ connects directly to your existing S3, GCS, Hetzner, R2, and B2 buckets with zero per-origin-image tax and clean cdnhq.org URLs.</p>
+  </div>
+
+  <div class="p-6 bg-panel border border-line rounded-panel">
+    <h2 class="mb-4 font-semibold text-base text-fg-strong">Interactive Origin-Image &amp; Bandwidth Calculator</h2>
+    <div class="grid gap-6 grid-cols-1 md:grid-cols-2 mb-6">
+      <div>
+        <label class="block mb-1 text-fg-muted text-xs">Unique Origin Images / mo: <strong class="font-mono text-fg-strong" :text="`${originImagesK()}k`">50k</strong></label>
+        <input type="range" min="5" max="500" step="5" :value="originImagesK()" @input="originImagesK.set(Number($event.target.value))" class="w-full" />
+      </div>
+      <div>
+        <label class="block mb-1 text-fg-muted text-xs">Monthly CDN Egress: <strong class="font-mono text-fg-strong" :text="`${bandwidthGb()} GB`">1500 GB</strong></label>
+        <input type="range" min="100" max="10000" step="100" :value="bandwidthGb()" @input="bandwidthGb.set(Number($event.target.value))" class="w-full" />
+      </div>
+    </div>
+    <div class="grid gap-4 grid-cols-1 md:grid-cols-3 tabular-nums">
+      <div class="p-4 bg-surface border border-line rounded-control">
+        <p class="text-fg-muted text-xs uppercase">Imgix Estimate</p>
+        <p class="mt-1 font-bold text-2xl text-fg-strong" :text="`$${calc().imgixMonthly}/mo`">$270/mo</p>
+        <p class="mt-1 text-fg-muted text-xs">Origin-image fee + bandwidth</p>
+      </div>
+      <div class="p-4 bg-surface border border-accent/40 rounded-control">
+        <p class="text-accent text-xs uppercase">StorageHQ + Own Buckets</p>
+        <p class="mt-1 font-bold text-2xl text-fg-strong" :text="`$${calc().storageHqTotal}/mo`">$37/mo</p>
+        <p class="mt-1 text-fg-muted text-xs">Unlimited origin images (self-host $0)</p>
+      </div>
+      <div class="p-4 bg-success/10 border border-success/30 rounded-control">
+        <p class="text-success text-xs uppercase">Annualized Savings</p>
+        <p class="mt-1 font-bold text-2xl text-success" :text="`$${calc().annualSavings.toLocaleString()}/yr`">$2,796/yr</p>
+        <p class="mt-1 text-fg-muted text-xs">Pure-TS ts-images, zero ffmpeg</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="overflow-hidden bg-panel border border-line rounded-panel">
+    <table class="w-full text-left text-sm">
+      <thead class="text-fg-muted text-xs tracking-wider uppercase bg-surface border-b border-line">
+        <tr>
+          <th class="px-5 py-3.5">Capability</th>
+          <th class="px-5 py-3.5 text-fg-strong">StorageHQ + cdnhq.org</th>
+          <th class="px-5 py-3.5">Imgix</th>
+        </tr>
+      </thead>
+      <tbody class="divide-line divide-y">
+        @foreach(rows as row)
+          <tr>
+            <td class="px-5 py-4 font-medium text-fg-strong">{{ row.capability }}</td>
+            <td class="px-5 py-4 text-fg">{{ row.storagehq }}</td>
+            <td class="px-5 py-4 text-fg-muted">{{ row.imgix }}</td>
+          </tr>
+        @endforeach
+      </tbody>
+    </table>
+  </div>
+</section>
+@endsection

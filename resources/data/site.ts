@@ -26,7 +26,10 @@ export const navLinks = [
 export const dashboardNav = [
   { label: 'All Buckets', href: '/dashboard', icon: 'i-hugeicons-folder-02' },
   { label: 'Media Studio', href: '/dashboard/media', icon: 'i-hugeicons-image-02' },
+  { label: 'Transform Presets', href: '/dashboard/presets', icon: 'i-hugeicons-magic-wand-01' },
   { label: 'cdnhq.org & CDNs', href: '/dashboard/cdn', icon: 'i-hugeicons-global' },
+  { label: 'Security Policies', href: '/dashboard/policies', icon: 'i-hugeicons-shield-02' },
+  { label: 'Audit & Webhooks', href: '/dashboard/audit', icon: 'i-hugeicons-file-search' },
   { label: 'Connections', href: '/dashboard/connections', icon: 'i-hugeicons-cloud-server' },
 ]
 

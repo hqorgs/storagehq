@@ -16,6 +16,7 @@ const headTitle = typeof pageTitle !== 'undefined' && pageTitle ? `${pageTitle} 
 const headDescription = typeof pageDescription !== 'undefined' && pageDescription ? pageDescription : site.description
 const headPath = typeof canonicalPath !== 'undefined' && canonicalPath ? canonicalPath : '/'
 const canonicalUrl = siteUrl ? `${siteUrl}${headPath}` : ''
+const ogImageUrl = siteUrl ? `${siteUrl}/assets/images/app-icon.png` : '/assets/images/app-icon.png'
 const robots = typeof noindex !== 'undefined' && noindex ? 'noindex, nofollow' : 'index, follow'
 const jsonLd = structuredDataJson()
 </script>
@@ -30,7 +31,9 @@ const jsonLd = structuredDataJson()
 <meta property="og:type" content="website">
 <meta property="og:title" content="{{ headTitle }}">
 <meta property="og:description" content="{{ headDescription }}">
+<meta property="og:image" content="{{ ogImageUrl }}">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="{{ headTitle }}">
 <meta name="twitter:description" content="{{ headDescription }}">
+<meta name="twitter:image" content="{{ ogImageUrl }}">
 <script type="application/ld+json">{!! jsonLd !!}</script>

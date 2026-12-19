@@ -1,0 +1,120 @@
+@extends('layouts/dashboard')
+
+<script server>
+import { DEMO_BUCKETS } from '../../../app/Services/StorageCatalogService'
+
+const pageTitle = 'Bucket Security & CORS Policies'
+const navActive = '/dashboard/policies'
+</script>
+
+<script client>
+const activeAlias = state('media')
+const corsOrigins = state('https://stacksjs.com, https://storagehq.org')
+const cacheTtlSeconds = state(31536000)
+const allowedWidths = state('64, 256, 320, 640, 800, 1200, 1600, 1920')
+const hotlinkAllowlist = state('')
+const strictPresetsOnly = state(false)
+const malwareQuarantine = state(true)
+const signedUrlsRequired = state(false)
+const notice = state('')
+
+async function loadPolicy(alias: string) {
+  activeAlias.set(alias)
+  const res = await fetch(`/api/buckets/${encodeURIComponent(alias)}/policy`)
+  if (!res.ok) return
+  const p = (await res.json()).data
+  if (!p) return
+  corsOrigins.set((p.corsOrigins || []).join(', '))
+  cacheTtlSeconds.set(p.cacheTtlSeconds ?? 31536000)
+  allowedWidths.set((p.allowedWidths || []).join(', '))
+  hotlinkAllowlist.set((p.hotlinkAllowlist || []).join(', '))
+  strictPresetsOnly.set(Boolean(p.strictPresetsOnly))
+  malwareQuarantine.set(p.malwareQuarantine !== false)
+  signedUrlsRequired.set(Boolean(p.signedUrlsRequired))
+}
+
+onMount(() => {
+  loadPolicy('media')
+})
+
+async function savePolicy() {
+  const res = await fetch(`/api/buckets/${encodeURIComponent(activeAlias())}/policy`, {
+    method: 'PUT',
+    headers: { 'content-type': 'application/json' },
+    body: JSON.stringify({
+      corsOrigins: corsOrigins(),
+      cacheTtlSeconds: Number(cacheTtlSeconds()),
+      allowedWidths: allowedWidths(),
+      hotlinkAllowlist: hotlinkAllowlist(),
+      strictPresetsOnly: strictPresetsOnly(),
+      malwareQuarantine: malwareQuarantine(),
+      signedUrlsRequired: signedUrlsRequired(),
+    }),
+  })
+  const body = await res.json()
+  if (body.ok) {
+    notice.set(`Saved policy for ${activeAlias()}.cdnhq.org (SQLite WAL + Audit Log)`)
+    setTimeout(() => notice.set(''), 3000)
+  }
+}
+</script>
+
+@section('content')
+<div class="flex flex-col gap-8">
+  <div class="flex flex-wrap gap-4 items-end justify-between">
+    <div>
+      <h1 class="font-bold text-2xl text-fg-strong tracking-tight">Bucket Security, CORS &amp; Transform Guardrails</h1>
+      <p class="mt-1 text-fg-muted text-sm">Lock down allowed widths, enforce named presets only, require HMAC signed URLs, configure CORS, and enable `zig-anti-virus` quarantine per bucket.</p>
+    </div>
+    <select :value="activeAlias()" @change="loadPolicy($event.target.value)" class="px-3 py-2 font-mono text-fg-strong text-xs bg-panel border border-line rounded-control">
+      @foreach(DEMO_BUCKETS as b)
+        <option value="{{ b.alias }}">{{ b.alias }}.cdnhq.org ({{ b.provider.toUpperCase() }})</option>
+      @endforeach
+    </select>
+  </div>
+
+  <div class="flex flex-col gap-5 p-6 max-w-3xl bg-panel border border-line rounded-panel">
+    <div class="grid gap-4 grid-cols-1 md:grid-cols-2">
+      <div>
+        <label class="block mb-1 font-medium text-fg-strong text-xs">CORS Allowed Origins (comma-separated)</label>
+        <input type="text" :value="corsOrigins()" @input="corsOrigins.set($event.target.value)" class="px-3 py-2 w-full font-mono text-fg-strong text-xs bg-surface border border-line rounded-control" />
+      </div>
+      <div>
+        <label class="block mb-1 font-medium text-fg-strong text-xs">Edge Cache-Control Max-Age (seconds)</label>
+        <input type="number" min="60" max="31536000" :value="cacheTtlSeconds()" @input="cacheTtlSeconds.set(Number($event.target.value))" class="px-3 py-2 w-full font-mono text-fg-strong text-xs bg-surface border border-line rounded-control" />
+      </div>
+    </div>
+
+    <div class="grid gap-4 grid-cols-1 md:grid-cols-2">
+      <div>
+        <label class="block mb-1 font-medium text-fg-strong text-xs">Allowed Widths DoS Guardrail (px)</label>
+        <input type="text" placeholder="320, 640, 1200, 1920" :value="allowedWidths()" @input="allowedWidths.set($event.target.value)" class="px-3 py-2 w-full font-mono text-fg-strong text-xs bg-surface border border-line rounded-control" />
+      </div>
+      <div>
+        <label class="block mb-1 font-medium text-fg-strong text-xs">Hotlink Referer Allowlist (optional)</label>
+        <input type="text" placeholder="stacksjs.com, storagehq.org" :value="hotlinkAllowlist()" @input="hotlinkAllowlist.set($event.target.value)" class="px-3 py-2 w-full font-mono text-fg-strong text-xs bg-surface border border-line rounded-control" />
+      </div>
+    </div>
+
+    <div class="flex flex-col gap-2.5 pt-2 border-line border-t">
+      <label class="flex gap-2.5 items-center text-fg-strong text-xs cursor-pointer">
+        <input type="checkbox" :checked="strictPresetsOnly()" @change="strictPresetsOnly.set($event.target.checked)" />
+        <span><strong>Strict Named Presets Only</strong> — Reject arbitrary `?w=&amp;blur=` query strings (allow only `?preset=...`)</span>
+      </label>
+      <label class="flex gap-2.5 items-center text-fg-strong text-xs cursor-pointer">
+        <input type="checkbox" :checked="signedUrlsRequired()" @change="signedUrlsRequired.set($event.target.checked)" />
+        <span><strong>Require HMAC-SHA256 `?sig=`</strong> — Block unsigned public edge requests on this bucket</span>
+      </label>
+      <label class="flex gap-2.5 items-center text-fg-strong text-xs cursor-pointer">
+        <input type="checkbox" :checked="malwareQuarantine()" @change="malwareQuarantine.set($event.target.checked)" />
+        <span><strong>Malware Quarantine (`zig-anti-virus`)</strong> — Scan every upload before decoding or publishing to `cdnhq.org`</span>
+      </label>
+    </div>
+
+    <div class="flex gap-3 items-center pt-2">
+      <button type="button" @click="savePolicy()" class="px-4 py-2 font-semibold text-accent-ink text-xs bg-accent-solid hover:bg-accent-solid-hover rounded-control">Save Bucket Policy</button>
+      <span :show="notice() !== ''" class="font-mono text-success text-xs" :text="notice()"></span>
+    </div>
+  </div>
+</div>
+@endsection

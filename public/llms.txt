@@ -6,14 +6,29 @@
 - Pantry: `pantry install storagehq.org`
 - GitHub Releases: https://github.com/hqorgs/storagehq/releases
 
-## Zero-FFmpeg Transform URLs
+## Zero-FFmpeg Transform URLs & Named Presets
 - Subdomain primary: `https://<alias>.cdnhq.org/<key>?w=1200&fit=cover&focus=0.5,0.3&f=auto&q=82`
+- Named preset: `https://<alias>.cdnhq.org/<key>?preset=og-card`
 - Path fallback: `https://cdnhq.org/<alias>/<key>?...`
 - Video poster & trim (ts-videos): `?poster=1&at=3.5&w=800&f=webp`
 - Audio waveform SVG (ts-audio): `?waveform=1&samples=160&f=svg`
+
+## Platform Capabilities (v1.0.0-rc.4)
+- Named Transform Presets (`/api/presets`, `/dashboard/presets`)
+- Per-Bucket Transform Security Policies & SSRF-guarded Webhooks (`/api/policies`, `/api/webhooks`, `/dashboard/policies`)
+- 5-Swatch Dominant Color Palette, WCAG Contrast, RGB Histogram & ThumbHash Inspector (`/api/assets/{id}/inspect`)
+- Responsive `<picture>`, STX, Next.js, Vue & `curl` Codegen (`/api/codegen/responsive`)
+- Zero-dependency `@storagehq/sdk` (`packages/storagehq-sdk`)
+- Immutable SQLite Audit Trail (`/api/audit`, `/dashboard/audit`)
+
+## Comparisons
+- StorageHQ vs Cloudinary: https://storagehq.org/compare/cloudinary
+- StorageHQ vs Imgix: https://storagehq.org/compare/imgix
+- StorageHQ vs Cloudflare Images: https://storagehq.org/compare/cloudflare-images
+- StorageHQ vs UploadThing: https://storagehq.org/compare/uploadthing
 
 ## APIs & Agent Integration
 - Live Query API Docs & Playground: https://storagehq.org/docs/api
 - Free Pure-TS Image Optimizer: https://storagehq.org/tools/image-optimizer
 - OpenAPI 3.1 Spec: https://storagehq.org/api/openapi.json
-- MCP Server (JSON-RPC 2.0): https://storagehq.org/api/mcp
+- MCP Server (JSON-RPC 2.0, 9 tools): https://storagehq.org/api/mcp

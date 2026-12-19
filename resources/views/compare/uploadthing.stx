@@ -1,0 +1,88 @@
+@extends('layouts/default')
+
+<script server>
+const pageTitle = 'StorageHQ vs UploadThing'
+const pageDescription = 'Compare StorageHQ + cdnhq.org against UploadThing: bring your own multi-cloud buckets, pure-TS on-the-fly image/video/audio transforms, antivirus scanning, and zero vendor lock-in.'
+const canonicalPath = '/compare/uploadthing'
+const navActive = '/compare/uploadthing'
+
+const rows = [
+  { capability: 'Storage backend', storagehq: 'Bring your own AWS S3, GCS, Hetzner Object Storage, Cloudflare R2, or Backblaze B2.', ut: 'Managed S3 wrapper billed per GB on UploadThing tiers.' },
+  { capability: 'On-the-fly transforms', storagehq: 'Built-in ?w=, ?f=auto, ?focus=, ?preset= via ts-images, ts-videos, ts-audio, ts-svg.', ut: 'Upload delivery only; requires a second service for image resizing.' },
+  { capability: 'Malware scanning', storagehq: 'Native zig-anti-virus (zav) scan gate before publishing to cdnhq.org.', ut: 'Not built into the default upload pipeline.' },
+  { capability: 'Signed URLs & webhooks', storagehq: 'HMAC-SHA256 signed cdnhq.org URLs + Standard Webhooks v2 with SSRF validation.', ut: 'Signed presigned upload URLs + upload callback webhook.' },
+  { capability: 'TypeScript SDK & frameworks', storagehq: 'Zero-dep @storagehq/sdk works in Bun, Node, Cloudflare Workers, STX, Next.js, Vue.', ut: 'Strong Next.js/React upload widgets.' },
+  { capability: 'Self-hosting & desktop app', storagehq: 'MIT open source + notarized macOS desktop app.', ut: 'Hosted SaaS only.' },
+]
+</script>
+
+<script client>
+const storageGb = state(1000)
+
+const calc = derived(() => {
+  // UploadThing: ~$10 for 100GB, ~$0.08/GB overage
+  const utMonthly = storageGb() <= 100 ? 10 : Math.round(10 + (storageGb() - 100) * 0.08)
+  const storageHqTotal = 29 + Math.round(storageGb() * 0.005)
+  return {
+    utMonthly,
+    storageHqTotal,
+    annualSavings: Math.max(0, (utMonthly - storageHqTotal) * 12),
+  }
+})
+</script>
+
+@section('content')
+<section class="flex flex-col gap-10 mx-auto px-4 py-16 sm:px-6 max-w-5xl">
+  <div class="flex flex-col gap-3 max-w-2xl">
+    <p class="font-mono text-accent text-xs tracking-wider uppercase">Honest Comparison</p>
+    <h1 class="font-bold text-4xl text-fg-strong tracking-tight">StorageHQ vs UploadThing</h1>
+    <p class="text-base text-fg-muted">UploadThing simplifies browser file uploads, but still wraps storage on a markup and leaves image optimization to another vendor. StorageHQ unifies uploads, antivirus scanning, multi-cloud buckets, and on-the-fly cdnhq.org transforms in one open-source stack.</p>
+  </div>
+
+  <div class="p-6 bg-panel border border-line rounded-panel">
+    <h2 class="mb-4 font-semibold text-base text-fg-strong">Interactive Storage Growth Calculator</h2>
+    <div class="mb-6">
+      <label class="block mb-1 text-fg-muted text-xs">Total Stored Media: <strong class="font-mono text-fg-strong" :text="`${storageGb()} GB`">1000 GB</strong></label>
+      <input type="range" min="100" max="10000" step="100" :value="storageGb()" @input="storageGb.set(Number($event.target.value))" class="w-full" />
+    </div>
+    <div class="grid gap-4 grid-cols-1 md:grid-cols-3 tabular-nums">
+      <div class="p-4 bg-surface border border-line rounded-control">
+        <p class="text-fg-muted text-xs uppercase">UploadThing Estimate</p>
+        <p class="mt-1 font-bold text-2xl text-fg-strong" :text="`$${calc().utMonthly}/mo`">$82/mo</p>
+        <p class="mt-1 text-fg-muted text-xs">Storage only (no transform CDN)</p>
+      </div>
+      <div class="p-4 bg-surface border border-accent/40 rounded-control">
+        <p class="text-accent text-xs uppercase">StorageHQ + Hetzner / R2</p>
+        <p class="mt-1 font-bold text-2xl text-fg-strong" :text="`$${calc().storageHqTotal}/mo`">$34/mo</p>
+        <p class="mt-1 text-fg-muted text-xs">Includes cdnhq.org transforms + AV scan</p>
+      </div>
+      <div class="p-4 bg-success/10 border border-success/30 rounded-control">
+        <p class="text-success text-xs uppercase">Annualized Savings</p>
+        <p class="mt-1 font-bold text-2xl text-success" :text="`$${calc().annualSavings.toLocaleString()}/yr`">$576/yr</p>
+        <p class="mt-1 text-fg-muted text-xs">Plus zero second-vendor transform bill</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="overflow-hidden bg-panel border border-line rounded-panel">
+    <table class="w-full text-left text-sm">
+      <thead class="text-fg-muted text-xs tracking-wider uppercase bg-surface border-b border-line">
+        <tr>
+          <th class="px-5 py-3.5">Capability</th>
+          <th class="px-5 py-3.5 text-fg-strong">StorageHQ + cdnhq.org</th>
+          <th class="px-5 py-3.5">UploadThing</th>
+        </tr>
+      </thead>
+      <tbody class="divide-line divide-y">
+        @foreach(rows as row)
+          <tr>
+            <td class="px-5 py-4 font-medium text-fg-strong">{{ row.capability }}</td>
+            <td class="px-5 py-4 text-fg">{{ row.storagehq }}</td>
+            <td class="px-5 py-4 text-fg-muted">{{ row.ut }}</td>
+          </tr>
+        @endforeach
+      </tbody>
+    </table>
+  </div>
+</section>
+@endsection

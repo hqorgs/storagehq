@@ -1,0 +1,102 @@
+@extends('layouts/dashboard')
+
+<script server>
+const pageTitle = 'Audit Log & Webhooks'
+const navActive = '/dashboard/audit'
+</script>
+
+<script client>
+const auditLogs = state<any[]>([])
+const webhooks = state<any[]>([])
+const whLabel = state('')
+const whUrl = state('')
+const notice = state('')
+
+async function loadData() {
+  const [aRes, wRes] = await Promise.all([fetch('/api/audit'), fetch('/api/webhooks')])
+  if (aRes.ok) auditLogs.set((await aRes.json()).data || [])
+  if (wRes.ok) webhooks.set((await wRes.json()).data || [])
+}
+
+onMount(() => {
+  loadData()
+})
+
+async function createWebhook() {
+  const res = await fetch('/api/webhooks', {
+    method: 'POST',
+    headers: { 'content-type': 'application/json' },
+    body: JSON.stringify({ label: whLabel().trim() || 'Media Webhook', url: whUrl().trim() }),
+  })
+  const body = await res.json()
+  if (!res.ok) {
+    notice.set(body.error || 'Webhook rejected by SSRF guard')
+    return
+  }
+  whLabel.set('')
+  whUrl.set('')
+  notice.set(`Added signed webhook ${body.data.label} (${body.data.secretPrefix})`)
+  await loadData()
+}
+
+async function testWebhook(id: string) {
+  const res = await fetch(`/api/webhooks/${encodeURIComponent(id)}/test`, { method: 'POST' })
+  const body = await res.json()
+  if (body.ok) {
+    notice.set(`Delivered Standard Webhooks v2 test (${body.headers['X-StorageHQ-Timestamp']})`)
+    await loadData()
+  }
+}
+</script>
+
+@section('content')
+<div class="flex flex-col gap-8">
+  <div>
+    <h1 class="font-bold text-2xl text-fg-strong tracking-tight">Audit Trail &amp; Signed Media Webhooks</h1>
+    <p class="mt-1 text-fg-muted text-sm">Every bucket change, policy update, CDN purge, signing key rotation, and upload is logged to SQLite WAL and can trigger SSRF-guarded `X-StorageHQ-Signature-256` webhooks.</p>
+  </div>
+
+  <div class="flex flex-col gap-4 p-6 bg-panel border border-line rounded-panel">
+    <div class="flex flex-wrap gap-3 items-center justify-between">
+      <h2 class="font-semibold text-base text-fg-strong">Standard Webhooks v2 Endpoints</h2>
+      <span :show="notice() !== ''" class="font-mono text-success text-xs" :text="notice()"></span>
+    </div>
+    <div class="grid gap-3 grid-cols-1 md:grid-cols-12">
+      <input type="text" placeholder="Label (e.g. Deploy Hook)" :value="whLabel()" @input="whLabel.set($event.target.value)" class="md:col-span-3 px-3 py-2 text-fg-strong text-xs bg-surface border border-line rounded-control" />
+      <input type="url" placeholder="https://your-app.com/webhooks/storagehq" :value="whUrl()" @input="whUrl.set($event.target.value)" class="md:col-span-7 px-3 py-2 font-mono text-fg-strong text-xs bg-surface border border-line rounded-control" />
+      <button type="button" @click="createWebhook()" class="md:col-span-2 px-3 py-2 font-semibold text-accent-ink text-xs bg-accent-solid hover:bg-accent-solid-hover rounded-control">Add Webhook</button>
+    </div>
+    <div class="flex flex-col gap-2">
+      <template :for="wh in webhooks()">
+        <div class="flex flex-wrap gap-3 items-center justify-between p-3 text-xs bg-surface/70 border border-line rounded-control">
+          <div>
+            <strong class="text-fg-strong" :text="wh.label"></strong>
+            <span class="ml-2 font-mono text-fg-muted" :text="wh.urlMasked"></span>
+            <span class="ml-2 px-1.5 py-0.5 font-mono text-[10px] bg-panel border border-line rounded" :text="wh.secretPrefix"></span>
+          </div>
+          <button type="button" @click="testWebhook(wh.id)" class="px-2.5 py-1 font-medium text-fg-strong bg-panel hover:bg-surface border border-line rounded">Send Signed Test</button>
+        </div>
+      </template>
+    </div>
+  </div>
+
+  <div class="overflow-hidden bg-panel border border-line rounded-panel">
+    <div class="flex items-center justify-between px-5 py-4 border-b border-line">
+      <h2 class="font-semibold text-fg-strong text-sm">Immutable Operations Audit Log</h2>
+      <span class="font-mono text-fg-muted text-xs" :text="`${auditLogs().length} events`"></span>
+    </div>
+    <div class="divide-line divide-y">
+      <template :for="log in auditLogs()">
+        <div class="flex flex-wrap gap-3 items-center justify-between px-5 py-3 text-xs">
+          <div class="flex flex-wrap gap-2 items-center">
+            <span class="px-2 py-0.5 font-mono text-[10px] text-accent bg-accent-soft/60 rounded" :text="log.action"></span>
+            <strong class="font-mono text-fg-strong" :text="log.target"></strong>
+            <span class="text-fg-muted" :text="log.detail"></span>
+          </div>
+          <span class="font-mono text-[11px] text-fg-subtle" :text="`${log.actor} · ${log.createdAt}`"></span>
+        </div>
+      </template>
+    </div>
+  </div>
+</div>
+@endsection

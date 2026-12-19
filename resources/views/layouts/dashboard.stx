@@ -13,12 +13,15 @@ const paletteQuery = state('')
 
 const paletteLinks = [
   { label: 'All Buckets', hint: 'Multi-cloud residency map & storage treemap', href: '/dashboard' },
-  { label: 'Media Studio', hint: 'Gallery, focal-point picker, RGB histogram & QuickLook', href: '/dashboard/media' },
-  { label: 'cdnhq.org & BYO CDNs', hint: 'Subdomains, bandwidth Sankey & instant purge', href: '/dashboard/cdn' },
+  { label: 'Media Studio', hint: 'Gallery, focal-point picker, palette & RGB histogram', href: '/dashboard/media' },
+  { label: 'Transform Presets', hint: 'Manage named ?preset=og-card, avatar & hero-avif rules', href: '/dashboard/presets' },
+  { label: 'cdnhq.org & BYO CDNs', hint: 'Subdomains, CNAME wizard, bandwidth Sankey & purge', href: '/dashboard/cdn' },
+  { label: 'Security & CORS Policies', hint: 'Allowed widths, strict presets, hotlink & AV quarantine', href: '/dashboard/policies' },
+  { label: 'Audit Log & Webhooks', hint: 'Immutable SQLite audit trail & signed webhooks', href: '/dashboard/audit' },
   { label: 'Connect Bucket', hint: 'Add AWS S3, GCS, Hetzner, R2, or Backblaze B2', href: '/dashboard/connections' },
   { label: 'Public Image Optimizer', hint: 'Live zero-ffmpeg ts-images query studio', href: '/tools/image-optimizer' },
-  { label: 'On-the-Fly Query API Docs', hint: 'Complete ?w=&f=auto&focus=&sig= reference', href: '/docs/api' },
-  { label: 'Download macOS App', hint: 'Native Craft AppKit StorageHQ.app', href: '/download' },
+  { label: 'On-the-Fly Query API Docs', hint: 'Complete ?preset=&w=&f=auto&focus=&sig= playground', href: '/docs/api' },
+  { label: 'Download macOS App', hint: 'Notarized Craft AppKit StorageHQ.app', href: '/download' },
 ]
 
 const filteredPalette = derived(() => {

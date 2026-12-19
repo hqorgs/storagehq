@@ -1,0 +1,167 @@
+@extends('layouts/dashboard')
+
+<script server>
+const pageTitle = 'Transform Presets'
+const navActive = '/dashboard/presets'
+</script>
+
+<script client>
+const presets = state<any[]>([])
+const slug = state('')
+const name = state('')
+const description = state('')
+const width = state(800)
+const height = state(450)
+const fit = state('cover')
+const format = state('auto')
+const quality = state(82)
+const grayscale = state(false)
+const blur = state(0)
+const notice = state('')
+
+async function loadPresets() {
+  const res = await fetch('/api/presets')
+  if (res.ok) presets.set((await res.json()).data || [])
+}
+
+onMount(() => {
+  loadPresets()
+})
+
+async function savePreset() {
+  if (!name().trim() && !slug().trim()) {
+    notice.set('Provide a preset name or slug.')
+    return
+  }
+  const res = await fetch('/api/presets', {
+    method: 'POST',
+    headers: { 'content-type': 'application/json' },
+    body: JSON.stringify({
+      slug: slug().trim() || undefined,
+      name: name().trim() || slug().trim(),
+      description: description().trim() || undefined,
+      width: Number(width()),
+      height: Number(height()),
+      fit: fit(),
+      format: format(),
+      quality: Number(quality()),
+      grayscale: grayscale(),
+      blur: Number(blur()),
+    }),
+  })
+  const body = await res.json()
+  if (body.ok) {
+    slug.set('')
+    name.set('')
+    description.set('')
+    notice.set(`Saved ?preset=${body.data.slug} -> https://media.cdnhq.org/<key>?preset=${body.data.slug}`)
+    await loadPresets()
+  }
+}
+
+async function removePreset(s: string) {
+  const res = await fetch(`/api/presets/${encodeURIComponent(s)}`, { method: 'DELETE' })
+  if (res.ok) {
+    notice.set(`Deleted preset ${s}`)
+    await loadPresets()
+  }
+}
+
+async function copyPresetUrl(s: string) {
+  const url = `https://media.cdnhq.org/editorial/alpine-ridge.png?preset=${s}`
+  try {
+    await navigator.clipboard.writeText(url)
+    notice.set(`Copied ${url}`)
+  }
+  catch {
+    notice.set(url)
+  }
+}
+</script>
+
+@section('content')
+<div class="flex flex-col gap-8">
+  <div>
+    <h1 class="font-bold text-2xl text-fg-strong tracking-tight">Named Transform Presets (`?preset=...`)</h1>
+    <p class="mt-1 text-fg-muted text-sm">Define reusable image policies (`?preset=og-card`, `?preset=avatar`) and pair with bucket strict-preset mode to prevent arbitrary dimension DoS.</p>
+  </div>
+
+  <div class="grid gap-6 grid-cols-1 lg:grid-cols-12">
+    <div class="flex flex-col gap-4 lg:col-span-5 p-6 bg-panel border border-line rounded-panel">
+      <h2 class="font-semibold text-base text-fg-strong">Create or Update Preset</h2>
+      <div class="grid gap-3 grid-cols-2">
+        <div>
+          <label class="block mb-1 text-fg-muted text-xs">Preset Name</label>
+          <input type="text" placeholder="Product Card" :value="name()" @input="name.set($event.target.value)" class="px-3 py-1.5 w-full text-fg-strong text-xs bg-surface border border-line rounded-control" />
+        </div>
+        <div>
+          <label class="block mb-1 text-fg-muted text-xs">Slug (`?preset=`)</label>
+          <input type="text" placeholder="product-card" :value="slug()" @input="slug.set($event.target.value)" class="px-3 py-1.5 w-full font-mono text-fg-strong text-xs bg-surface border border-line rounded-control" />
+        </div>
+      </div>
+      <div>
+        <label class="block mb-1 text-fg-muted text-xs">Description</label>
+        <input type="text" placeholder="600x450 smart-cropped AVIF product card" :value="description()" @input="description.set($event.target.value)" class="px-3 py-1.5 w-full text-fg-strong text-xs bg-surface border border-line rounded-control" />
+      </div>
+      <div class="grid gap-3 grid-cols-3">
+        <div>
+          <label class="block mb-1 text-fg-muted text-xs">Width</label>
+          <input type="number" min="16" max="4096" :value="width()" @input="width.set(Number($event.target.value))" class="px-2.5 py-1.5 w-full font-mono text-fg-strong text-xs bg-surface border border-line rounded-control" />
+        </div>
+        <div>
+          <label class="block mb-1 text-fg-muted text-xs">Height</label>
+          <input type="number" min="16" max="4096" :value="height()" @input="height.set(Number($event.target.value))" class="px-2.5 py-1.5 w-full font-mono text-fg-strong text-xs bg-surface border border-line rounded-control" />
+        </div>
+        <div>
+          <label class="block mb-1 text-fg-muted text-xs">Quality</label>
+          <input type="number" min="10" max="100" :value="quality()" @input="quality.set(Number($event.target.value))" class="px-2.5 py-1.5 w-full font-mono text-fg-strong text-xs bg-surface border border-line rounded-control" />
+        </div>
+      </div>
+      <div class="grid gap-3 grid-cols-3">
+        <select :value="fit()" @change="fit.set($event.target.value)" class="px-2.5 py-1.5 font-mono text-fg-strong text-xs bg-surface border border-line rounded-control">
+          <option value="cover">fit=cover</option>
+          <option value="contain">fit=contain</option>
+          <option value="inside">fit=inside</option>
+          <option value="fill">fit=fill</option>
+        </select>
+        <select :value="format()" @change="format.set($event.target.value)" class="px-2.5 py-1.5 font-mono text-fg-strong text-xs bg-surface border border-line rounded-control">
+          <option value="auto">f=auto</option>
+          <option value="avif">f=avif</option>
+          <option value="webp">f=webp</option>
+          <option value="jpeg">f=jpeg</option>
+          <option value="png">f=png</option>
+        </select>
+        <input type="number" min="0" max="40" placeholder="Blur" :value="blur()" @input="blur.set(Number($event.target.value))" class="px-2.5 py-1.5 font-mono text-fg-strong text-xs bg-surface border border-line rounded-control" />
+      </div>
+      <label class="inline-flex gap-2 items-center text-fg-muted text-xs cursor-pointer">
+        <input type="checkbox" :checked="grayscale()" @change="grayscale.set($event.target.checked)" />
+        <span>Grayscale monochrome output</span>
+      </label>
+      <button type="button" @click="savePreset()" class="px-4 py-2 font-semibold text-accent-ink text-xs bg-accent-solid hover:bg-accent-solid-hover rounded-control">Save Transform Preset</button>
+      <p :show="notice() !== ''" class="break-all font-mono text-success text-xs" :text="notice()"></p>
+    </div>
+
+    <div class="flex flex-col gap-3 lg:col-span-7">
+      <template :for="p in presets()">
+        <div class="flex flex-wrap gap-4 items-center justify-between p-4 bg-panel border border-line rounded-panel">
+          <div class="flex gap-3 items-center min-w-0">
+            <img :src="`/api/cdn/media/sample.png?preset=${p.slug}&f=png`" :alt="p.name" class="object-cover shrink-0 h-14 w-20 bg-surface border border-line rounded" />
+            <div class="min-w-0">
+              <div class="flex gap-2 items-center">
+                <span class="font-semibold text-fg-strong text-sm" :text="p.name"></span>
+                <code class="px-2 py-0.5 font-mono text-[11px] text-accent bg-surface border border-line rounded" :text="`?preset=${p.slug}`"></code>
+              </div>
+              <p class="mt-0.5 text-fg-muted text-xs truncate" :text="p.description"></p>
+              <p class="mt-0.5 font-mono text-[11px] text-fg-subtle" :text="`${p.width || 'auto'}x${p.height || 'auto'} · fit=${p.fit} · f=${p.format} · q=${p.quality}${p.grayscale ? ' · grayscale' : ''}${p.blur ? ' · blur=' + p.blur : ''}`"></p>
+            </div>
+          </div>
+          <div class="flex gap-2 shrink-0">
+            <button type="button" @click="copyPresetUrl(p.slug)" class="px-2.5 py-1 font-semibold text-accent text-xs bg-surface hover:bg-accent-soft border border-line rounded-control">Copy URL</button>
+            <button type="button" @click="removePreset(p.slug)" class="px-2.5 py-1 text-danger text-xs bg-surface hover:bg-danger/10 border border-line rounded-control">Delete</button>
+          </div>
+        </div>
+      </template>
+    </div>
+  </div>
+</div>
+@endsection
