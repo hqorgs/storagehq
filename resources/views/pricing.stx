@@ -25,6 +25,7 @@ const billing = state<'monthly' | 'annual'>('annual')
       <p class="font-mono text-accent text-xs tracking-wider uppercase">Predictable Media Delivery</p>
       <h1 class="font-bold text-4xl text-fg-strong tracking-tight">Keep your buckets. Pay only for managed transforms and edge speed.</h1>
       <p class="text-base text-fg-muted">Browse your own buckets free forever via our MIT self-hosted build, or unlock hosted cdnhq.org subdomains, video/audio query APIs, and global caching.</p>
+      <p class="mt-3 text-fg-muted text-sm">Using Stacks? <a class="text-accent underline underline-offset-4" href="https://hqorgs.com/?storagehq=pro#bundle">Bundle two or more paid apps and save 20% on monthly base fees for 12 months.</a></p>
     </div>
     <div class="inline-flex p-1 bg-panel border border-line rounded-control">
       <button type="button" @click="billing.set('monthly')" class="px-3.5 py-1.5 font-semibold text-xs rounded transition-colors" :class="billing() === 'monthly' ? 'bg-accent-solid text-accent-ink' : 'text-fg-muted hover:text-fg-strong'">Monthly</button>
