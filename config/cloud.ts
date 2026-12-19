@@ -53,7 +53,7 @@ export const tsCloud: TsCloudConfig = {
 
   infrastructure: {
     dns: {
-      provider: publicOnly ? 'porkbun' : 'cloudflare',
+      provider: 'cloudflare',
       domain: 'storagehq.org',
     },
     compute: {
