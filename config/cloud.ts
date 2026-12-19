@@ -7,10 +7,10 @@ const APP_DOMAIN = env.APP_DOMAIN || 'storagehq.org'
 const CDN_DOMAIN = process.env.CDNHQ_DOMAIN || 'cdnhq.org'
 const DATA_DIR = `/var/lib/${APP_SLUG}`
 
-// Shared HQ host loopback ports (`hq-production-app`):
-// InfraHQ 3570/3578, StorageHQ + cdnhq.org 3580/3588.
+// ProjectsHQ already uses 3570 and 3578 on the shared HQ host.
 const WEB_PORT = 3580
 const API_PORT = 3588
+const publicOnly = process.env.HQ_PUBLIC_SITE_ONLY === '1'
 
 export const tsCloud: TsCloudConfig = {
   project: {
@@ -50,7 +50,7 @@ export const tsCloud: TsCloudConfig = {
 
   infrastructure: {
     dns: {
-      provider: 'cloudflare',
+      provider: publicOnly ? 'porkbun' : 'cloudflare',
       domain: 'storagehq.org',
     },
     compute: {
@@ -69,7 +69,24 @@ export const tsCloud: TsCloudConfig = {
     },
   },
 
-  sites: {
+  // Deploy only the public build until the hosted workspace is ready.
+  sites: publicOnly ? {
+    main: {
+      root: 'storage/framework/runtime/public-release',
+      domain: APP_DOMAIN,
+      start: 'bun --smol serve-public.ts',
+      port: WEB_PORT,
+      scheduler: false,
+      inheritEnv: false,
+      env: { PORT: String(WEB_PORT) },
+      memoryHigh: '64M',
+      memoryMax: '128M',
+    },
+    wwwMain: {
+      domain: `www.${APP_DOMAIN}`,
+      redirect: `https://${APP_DOMAIN}`,
+    },
+  } : {
     main: {
       root: '.',
       path: '/',
