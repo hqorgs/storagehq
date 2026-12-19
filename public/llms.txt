@@ -13,7 +13,7 @@
 - Video poster & trim (ts-videos): `?poster=1&at=3.5&w=800&f=webp`
 - Audio waveform SVG (ts-audio): `?waveform=1&samples=160&f=svg`
 
-## Platform Capabilities (v1.0.0-rc.4)
+## Platform Capabilities (v1.0.0-rc.5)
 - Named Transform Presets (`/api/presets`, `/dashboard/presets`)
 - Per-Bucket Transform Security Policies & SSRF-guarded Webhooks (`/api/policies`, `/api/webhooks`, `/dashboard/policies`)
 - 5-Swatch Dominant Color Palette, WCAG Contrast, RGB Histogram & ThumbHash Inspector (`/api/assets/{id}/inspect`)

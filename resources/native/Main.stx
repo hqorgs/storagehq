@@ -348,7 +348,7 @@ onMount(() => {
     </View>
 
     <View class="flex-col gap-[6px]">
-      <Text class="px-[6px] text-[10px]" style="color: #9AA3B2" :text="'v1.0.0-rc.4 · Zero FFmpeg'" />
+      <Text class="px-[6px] text-[10px]" style="color: #9AA3B2" :text="'v1.0.0-rc.5 · Zero FFmpeg'" />
       <Pressable @click="pickAndUploadFile()" class="items-center justify-center h-[32px] rounded-[8px]" style="background-color: #0369A1">
         <Text class="font-semibold text-[12px]" style="color: #E0F2FE" :text="'Pick File from Finder'" />
       </Pressable>

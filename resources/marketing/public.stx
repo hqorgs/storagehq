@@ -1,52 +1,499 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" class="scroll-smooth">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
-  <title>{{ site.name }} | Find every bucket in one place.</title>
+  <title>{{ site.name }} | Multi-Cloud Buckets &amp; cdnhq.org Media Transform API</title>
   <meta name="description" content="{{ site.description }}">
-  <link rel="icon" href="/favicon.svg">
+  <link rel="canonical" href="https://storagehq.org/">
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+  <link rel="icon" type="image/x-icon" href="/favicon.ico">
+  <meta property="og:site_name" content="{{ site.name }}">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://storagehq.org/">
+  <meta property="og:title" content="{{ site.name }} | One UI for every bucket. Clean cdnhq.org links.">
+  <meta property="og:description" content="{{ site.description }}">
+  <meta property="og:image" content="https://storagehq.org/og-image.svg">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="{{ site.name }} | One UI for every bucket. Clean cdnhq.org links.">
+  <meta name="twitter:description" content="{{ site.description }}">
+  <meta name="twitter:image" content="https://storagehq.org/og-image.svg">
   <link rel="stylesheet" href="/site.css">
 </head>
-<body class="font-sans text-slate-100 bg-slate-950">
-  <main class="mx-auto px-6 max-w-6xl">
-    <nav class="flex items-center justify-between py-6 border-b border-slate-800">
-      <a class="flex gap-3 items-center font-bold text-xl" href="/"><img src="/favicon.svg" width="36" height="36" alt="">{{ site.name }}</a>
-      <a href="https://hqorgs.com/#products" class="text-slate-300 text-sm">All HQ apps ↗</a>
-    </nav>
-    <section class="grid gap-10 items-center lg:grid-cols-2 py-16">
-      <div>
-        <p class="font-mono text-sky-300 text-sm">Cloud storage and media</p>
-        <h1 class="mt-5 font-bold text-4xl tracking-tight sm:text-5xl">Find every bucket in one place.</h1>
-        <p class="mt-5 text-lg text-slate-300">Browse S3, Google Cloud Storage, Hetzner, R2 and Backblaze B2 together. Resize images and generate video previews with a URL.</p>
-        <div class="flex flex-wrap gap-6 items-center mt-8">
-          <a class="px-5 py-3 font-semibold text-slate-950 bg-sky-300 rounded-lg" href="{{ site.repo }}">Self-host on GitHub ↗</a>
-          <a href="#plans">Compare plans ↓</a>
+<body class="antialiased font-sans text-slate-100 selection:text-sky-100 bg-slate-950 selection:bg-sky-400/30">
+  <header class="sticky top-0 z-30 bg-slate-950/90 border-b border-slate-800/80 backdrop-blur">
+    <div class="flex gap-6 items-center justify-between mx-auto px-4 sm:px-6 h-16 max-w-6xl">
+      <a class="inline-flex gap-2.5 items-center font-bold text-lg text-white tracking-tight" href="/">
+        <img src="/favicon.svg" width="30" height="30" alt="" class="rounded-lg">
+        <span>Storage<span class="text-sky-400">HQ</span></span>
+      </a>
+      <nav class="hidden md:flex gap-6 items-center text-slate-300 text-sm" aria-label="Primary">
+        <a href="#cdnhq" class="hover:text-white transition-colors">cdnhq.org API</a>
+        <a href="#capabilities" class="hover:text-white transition-colors">Capabilities</a>
+        <a href="#compare" class="hover:text-white transition-colors">Compare</a>
+        <a href="#desktop" class="hover:text-white transition-colors">Mac App &amp; SDK</a>
+        <a href="#plans" class="hover:text-white transition-colors">Pricing</a>
+        <a href="#faq" class="hover:text-white transition-colors">FAQ</a>
+      </nav>
+      <div class="flex gap-3 items-center">
+        <a href="https://hqorgs.com/#products" class="hidden sm:inline text-slate-400 text-xs hover:text-slate-200 transition-colors">All HQ apps ↗</a>
+        <a href="{{ site.repo }}" class="px-3.5 py-2 font-semibold text-slate-950 text-xs bg-sky-400 hover:bg-sky-300 rounded-lg transition-colors">Self-Host Free ↗</a>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <!-- Hero (Phone-first CRO: promise, proof, and primary CTA above the fold) -->
+    <section class="border-b border-slate-800/80">
+      <div class="mx-auto pb-20 pt-14 px-4 sm:px-6 lg:pb-24 lg:pt-20 max-w-6xl">
+        <div class="max-w-3xl">
+          <p class="inline-flex gap-2 items-center px-3 py-1 font-mono text-sky-300 text-xs bg-sky-400/10 border border-sky-400/25 rounded-full">
+            <span class="h-1.5 w-1.5 bg-emerald-400 rounded-full"></span>
+            <span>Media-first bucket console and cdnhq.org transform API</span>
+          </p>
+          <h1 class="mt-5 font-bold leading-[1.06] text-4xl text-white tracking-tight sm:text-6xl">
+            One UI for every bucket. Clean cdnhq.org links for every asset.
+          </h1>
+          <p class="mt-5 max-w-2xl leading-relaxed text-base text-slate-300 sm:text-lg">
+            Browse AWS S3, Google Cloud Storage, Hetzner Object Storage, Cloudflare R2, and Backblaze B2 together. Resize images, extract video posters, and render audio waveforms on the fly in pure TypeScript with zero ffmpeg.
+          </p>
+          <div class="flex flex-wrap gap-3 items-center mt-8">
+            <a class="px-5 py-3 font-semibold text-slate-950 text-sm bg-sky-400 hover:bg-sky-300 rounded-lg shadow-sm transition-colors" href="{{ site.repo }}">
+              Self-Host Free on GitHub ↗
+            </a>
+            <a class="px-5 py-3 font-semibold text-slate-100 text-sm bg-slate-900 hover:bg-slate-800 border border-slate-700 rounded-lg transition-colors" href="{{ dmgUrl }}">
+              Download Mac App ({{ releaseVersion }})
+            </a>
+            <a class="px-4 py-3 font-medium text-slate-300 text-sm hover:text-white transition-colors" href="#plans">
+              Compare plans ↓
+            </a>
+          </div>
+          <div class="flex flex-wrap gap-x-6 gap-y-2 items-center mt-6 font-mono text-slate-400 text-xs">
+            <span>MIT License ($0 self-hosted)</span>
+            <span>Zero ffmpeg binary dependencies</span>
+            <span>Apple-notarized Craft Mac app</span>
+            <span>Zero-dep @storagehq/sdk</span>
+          </div>
+        </div>
+
+        <!-- Product Cockpit & cdnhq.org URL Anatomy Frame -->
+        <div id="cdnhq" class="overflow-hidden mt-12 bg-slate-900/90 border border-slate-800 rounded-2xl shadow-2xl">
+          <div class="flex flex-wrap gap-3 items-center justify-between px-5 py-3.5 bg-slate-900 border-b border-slate-800">
+            <div class="flex gap-2 items-center font-mono text-slate-400 text-xs">
+              <span class="h-2.5 w-2.5 bg-rose-500/75 rounded-full"></span>
+              <span class="h-2.5 w-2.5 bg-amber-400/75 rounded-full"></span>
+              <span class="h-2.5 w-2.5 bg-emerald-400/75 rounded-full"></span>
+              <span class="ml-2 text-slate-200">storagehq.org/dashboard</span>
+              <span class="hidden sm:inline px-2 py-0.5 text-[11px] text-slate-400 bg-slate-800 rounded">Sample multi-cloud catalog</span>
+            </div>
+            <div class="flex flex-wrap gap-1.5 items-center font-mono text-[11px]">
+              <span class="px-2 py-0.5 text-amber-300 bg-amber-500/10 border border-amber-500/25 rounded-full">AWS S3</span>
+              <span class="px-2 py-0.5 text-blue-300 bg-blue-500/10 border border-blue-500/25 rounded-full">GCS</span>
+              <span class="px-2 py-0.5 text-rose-300 bg-rose-500/10 border border-rose-500/25 rounded-full">Hetzner</span>
+              <span class="px-2 py-0.5 text-sky-300 bg-sky-500/10 border border-sky-500/25 rounded-full">R2</span>
+              <span class="px-2 py-0.5 text-teal-300 bg-teal-500/10 border border-teal-500/25 rounded-full">B2</span>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-2 lg:grid-cols-4 tabular-nums border-b border-slate-800 divide-slate-800 divide-y lg:divide-x lg:divide-y-0">
+            <div class="p-5">
+              <p class="font-mono text-[11px] text-slate-400 tracking-wider uppercase">Connected Buckets</p>
+              <p class="mt-1.5 font-bold text-2xl text-white">{{ totals.buckets }}</p>
+              <p class="mt-1 text-slate-400 text-xs">Across 5 cloud providers</p>
+            </div>
+            <div class="p-5">
+              <p class="font-mono text-[11px] text-slate-400 tracking-wider uppercase">Indexed Objects</p>
+              <p class="mt-1.5 font-bold text-2xl text-white">{{ totals.objects }}</p>
+              <p class="mt-1 text-slate-400 text-xs">{{ totals.storage }} total footprint</p>
+            </div>
+            <div class="p-5">
+              <p class="font-mono text-[11px] text-slate-400 tracking-wider uppercase">Avg Transform Savings</p>
+              <p class="mt-1.5 font-bold text-2xl text-emerald-400">-{{ totals.savingsPercent }}%</p>
+              <p class="mt-1 text-slate-400 text-xs">AVIF &amp; WebP via ts-images</p>
+            </div>
+            <div class="p-5">
+              <p class="font-mono text-[11px] text-slate-400 tracking-wider uppercase">Edge Cache Hit Ratio</p>
+              <p class="mt-1.5 font-bold text-2xl text-sky-300">{{ totals.hitRatio }}%</p>
+              <p class="mt-1 text-slate-400 text-xs">Immutable cdnhq.org shield</p>
+            </div>
+          </div>
+
+          <!-- Clean cdnhq.org Query URL Examples -->
+          <div class="grid gap-3 grid-cols-1 lg:grid-cols-3 p-5 font-mono text-xs bg-slate-950/60 border-b border-slate-800">
+            <div class="p-3.5 bg-slate-900 border border-slate-800 rounded-xl">
+              <p class="text-[10px] text-slate-400 uppercase">Image resize + focal crop (ts-images)</p>
+              <p class="mt-1.5 break-all text-sky-300">https://media.cdnhq.org/hero.png?w=1200&amp;fit=cover&amp;focus=0.5,0.3&amp;f=auto&amp;q=82</p>
+            </div>
+            <div class="p-3.5 bg-slate-900 border border-slate-800 rounded-xl">
+              <p class="text-[10px] text-slate-400 uppercase">Named transform preset (?preset=)</p>
+              <p class="mt-1.5 break-all text-emerald-300">https://media.cdnhq.org/hero.png?preset=og-card</p>
+              <p class="mt-1 text-[11px] text-slate-400">Path fallback: cdnhq.org/media/hero.png</p>
+            </div>
+            <div class="p-3.5 bg-slate-900 border border-slate-800 rounded-xl">
+              <p class="text-[10px] text-slate-400 uppercase">Video poster &amp; audio waveform (zero ffmpeg)</p>
+              <p class="mt-1.5 break-all text-amber-300">?poster=1&amp;at=3.5&amp;w=800&amp;f=webp</p>
+              <p class="mt-1 break-all text-sky-200">?waveform=1&amp;samples=160&amp;f=svg</p>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 lg:grid-cols-12 divide-slate-800 divide-y lg:divide-x lg:divide-y-0">
+            <figure class="lg:col-span-7 p-5">
+              <figcaption class="flex items-center justify-between mb-3 text-xs">
+                <strong class="font-semibold text-slate-200">Global Bucket Residency &amp; cdnhq.org Map (ts-maps)</strong>
+                <span class="font-mono text-slate-400">US &amp; EU buckets</span>
+              </figcaption>
+              <div class="p-3 bg-slate-950/70 border border-slate-800/80 rounded-xl">
+                <img class="w-full" src="/map.svg" alt="Global bucket residency map across AWS S3, Google Cloud Storage, Hetzner, Cloudflare R2, and Backblaze B2">
+              </div>
+            </figure>
+            <figure class="lg:col-span-5 p-5">
+              <figcaption class="flex items-center justify-between mb-3 text-xs">
+                <strong class="font-semibold text-slate-200">Bandwidth Savings Flow (ts-charts Sankey)</strong>
+                <span class="font-mono text-emerald-400">10.5 TB saved</span>
+              </figcaption>
+              <div class="p-3 bg-slate-950/70 border border-slate-800/80 rounded-xl">
+                <img class="w-full" src="/sankey.svg" alt="Sankey flow diagram showing 12.4 TB origin masters compressed to 1.9 TB delivered via AVIF, WebP, and ts-videos">
+              </div>
+              <p class="mt-3 text-slate-400 text-xs">Origin masters stay untouched in your buckets while edge derivatives cache immutably.</p>
+            </figure>
+          </div>
         </div>
       </div>
-      <figure class="p-5 bg-slate-900 border border-slate-800 rounded-2xl">
-        <figcaption class="flex justify-between mb-4 text-sm"><strong>Bucket locations</strong><span class="text-slate-400">Sample data</span></figcaption>
-        <img class="w-full" src="/map.svg" alt="Bucket locations by region">
-      </figure>
     </section>
-    <section id="plans" class="py-12 border-slate-800 border-t">
-      <h2 class="font-semibold text-3xl tracking-tight">Monthly plans</h2>
-      <p class="mt-3 text-slate-300">Self-host for free today. Hosted plans are in preview. Prices in USD.</p>
-      <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-4 mt-7">
-        @foreach(plans as plan)
-          <article class="p-5 bg-slate-900 border border-slate-800 rounded-xl">
-            <h3 class="font-semibold text-sky-300">{{ plan.name }}</h3>
-            <p class="my-3 font-semibold text-3xl">{{ plan.cost }}</p>
-            <p class="text-slate-300 text-sm">{{ plan.detail }}</p>
+
+    <!-- Problem Section -->
+    <section class="border-b border-slate-800/80">
+      <div class="mx-auto px-4 py-20 sm:px-6 max-w-6xl">
+        <div class="max-w-2xl">
+          <h2 class="font-bold text-3xl text-white tracking-tight">Media pipelines break when files and transforms live in separate silos.</h2>
+          <p class="mt-3 leading-relaxed text-base text-slate-300">Object storage is cheap across S3, Hetzner, R2, and B2, yet media platforms still force teams to duplicate files into proprietary vaults or maintain brittle ffmpeg containers.</p>
+        </div>
+        <div class="grid gap-5 grid-cols-1 md:grid-cols-3 mt-10">
+          <article class="p-6 bg-slate-900/70 border border-slate-800 rounded-xl">
+            <h3 class="font-semibold text-base text-white">Proprietary vault lock-in</h3>
+            <p class="mt-2 leading-relaxed text-slate-400 text-sm">Uploading originals into opaque media IDs breaks real folder keys, duplicates storage costs, and makes switching CDNs a multi-week migration.</p>
           </article>
-        @endforeach
+          <article class="p-6 bg-slate-900/70 border border-slate-800 rounded-xl">
+            <h3 class="font-semibold text-base text-white">Fragile ffmpeg &amp; ImageMagick workers</h3>
+            <p class="mt-2 leading-relaxed text-slate-400 text-sm">Shipping native C binaries inside containers bloats images, complicates Apple Silicon builds, and exposes CVE surface area on untrusted user uploads.</p>
+          </article>
+          <article class="p-6 bg-slate-900/70 border border-slate-800 rounded-xl">
+            <h3 class="font-semibold text-base text-white">Unpredictable credit and origin-image bills</h3>
+            <p class="mt-2 leading-relaxed text-slate-400 text-sm">Metered media SaaS tiers charge for every unique origin asset or credit bundle, turning a growing product catalog into a four-figure monthly invoice.</p>
+          </article>
+        </div>
       </div>
-      <div class="mt-8 p-6 border border-slate-700 rounded-xl">
-        <h3 class="font-semibold text-xl">Using Stacks?</h3>
-        <p class="mt-2 text-slate-300">With two eligible monthly Stripe plans, save 20% on base fees for 12 months. Run <code>buddy hq:connect bughq</code>, select the bundle check and confirm in your billing inbox.</p>
-        <a class="inline-block mt-4 text-sky-300 underline" href="https://hqorgs.com/?storagehq=pro#bundle">Estimate bundle savings ↗</a>
+    </section>
+
+    <!-- Core Capabilities + Treemap & RGB Histogram -->
+    <section id="capabilities" class="border-b border-slate-800/80">
+      <div class="mx-auto px-4 py-20 sm:px-6 max-w-6xl">
+        <div class="max-w-2xl">
+          <h2 class="font-bold text-3xl text-white tracking-tight">Built for media-heavy apps from the bucket to the edge.</h2>
+          <p class="mt-3 leading-relaxed text-base text-slate-300">Powered 100% by first-party TypeScript media libraries: <code class="font-mono text-sky-300">ts-images</code>, <code class="font-mono text-sky-300">ts-videos</code>, <code class="font-mono text-sky-300">ts-audio</code>, and <code class="font-mono text-sky-300">@stacksjs/ts-svg</code>.</p>
+        </div>
+
+        <div class="grid gap-6 grid-cols-1 md:grid-cols-2 mt-10">
+          <article class="p-7 bg-slate-900/80 border border-slate-800 rounded-2xl">
+            <p class="font-mono text-sky-300 text-xs">Pure-TS media transforms</p>
+            <h3 class="mt-2 font-semibold text-white text-xl">Encode AVIF, WebP, video posters, and audio waveforms with zero ffmpeg.</h3>
+            <p class="mt-3 leading-relaxed text-slate-300 text-sm">Pass <code class="font-mono text-slate-200">?w=1200&amp;fit=cover&amp;focus=0.5,0.3&amp;f=auto&amp;q=82</code> for smart focal crops, <code class="font-mono text-slate-200">?poster=1&amp;at=3.5</code> for MP4/WebM frames, or <code class="font-mono text-slate-200">?waveform=1&amp;f=svg</code> for audio peaks.</p>
+          </article>
+
+          <article class="p-7 bg-slate-900/80 border border-slate-800 rounded-2xl">
+            <p class="font-mono text-sky-300 text-xs">Named presets and bucket guardrails</p>
+            <h3 class="mt-2 font-semibold text-white text-xl">Lock down ?preset=og-card templates, max widths, and HMAC-signed links.</h3>
+            <p class="mt-3 leading-relaxed text-slate-300 text-sm">Enforce per-bucket <code class="font-mono text-slate-200">allowedWidths</code>, 4096px / 16.7M pixel DoS bounds, strict preset-only delivery, CORS allowlists, and constant-time HMAC-SHA256 signed URLs with expiry.</p>
+          </article>
+
+          <article class="p-7 bg-slate-900/80 border border-slate-800 rounded-2xl">
+            <p class="font-mono text-sky-300 text-xs">Palette, WCAG, ThumbHash, and antivirus</p>
+            <h3 class="mt-2 font-semibold text-white text-xl">Extract 5-swatch palettes, WCAG contrast ratios, and AV verdicts before publish.</h3>
+            <p class="mt-3 leading-relaxed text-slate-300 text-sm">Every upload runs through <code class="font-mono text-slate-200">zig-anti-virus</code> quarantine gates, strips EXIF/GPS metadata on edge output, computes ThumbHash placeholders, and returns WCAG text contrast recommendations.</p>
+          </article>
+
+          <article class="p-7 bg-slate-900/80 border border-slate-800 rounded-2xl">
+            <p class="font-mono text-sky-300 text-xs">Subdomain cdnhq.org or BYO CDN</p>
+            <h3 class="mt-2 font-semibold text-white text-xl">Serve clean &lt;alias&gt;.cdnhq.org URLs or put Cloudflare, CloudFront, or Fastly in front.</h3>
+            <p class="mt-3 leading-relaxed text-slate-300 text-sm">Use subdomain primary links (<code class="font-mono text-slate-200">media.cdnhq.org/hero.png</code>), path fallbacks (<code class="font-mono text-slate-200">cdnhq.org/media/hero.png</code>), or custom CNAMEs with 1-click purge and SSRF-guarded Standard Webhooks v2.</p>
+          </article>
+        </div>
+
+        <div class="grid gap-6 grid-cols-1 lg:grid-cols-12 mt-8">
+          <figure class="lg:col-span-7 p-5 bg-slate-900/80 border border-slate-800 rounded-2xl">
+            <figcaption class="flex items-center justify-between mb-3 text-xs">
+              <strong class="font-semibold text-slate-200">Storage Footprint by Bucket (ts-charts Treemap)</strong>
+              <span class="font-mono text-slate-400">Multi-cloud GB breakdown</span>
+            </figcaption>
+            <div class="p-3 bg-slate-950/70 border border-slate-800/80 rounded-xl">
+              <img class="w-full" src="/treemap.svg" alt="Treemap showing storage footprint across S3, GCS, Hetzner, R2, and Backblaze B2 buckets">
+            </div>
+          </figure>
+          <figure class="lg:col-span-5 p-5 bg-slate-900/80 border border-slate-800 rounded-2xl">
+            <figcaption class="flex items-center justify-between mb-3 text-xs">
+              <strong class="font-semibold text-slate-200">RGB Pixel Histogram (ts-images + ts-charts)</strong>
+              <span class="font-mono text-sky-300">Decoded in pure TS</span>
+            </figcaption>
+            <div class="p-3 bg-slate-950/70 border border-slate-800/80 rounded-xl">
+              <img class="w-full" src="/histogram.svg" alt="RGB and luminance pixel histogram rendered from ts-images decode output">
+            </div>
+            <p class="mt-3 text-slate-400 text-xs">Computed directly in TypeScript alongside 5-swatch dominant palettes and ThumbHashes.</p>
+          </figure>
+        </div>
+      </div>
+    </section>
+
+    <!-- How It Works -->
+    <section class="border-b border-slate-800/80">
+      <div class="mx-auto px-4 py-20 sm:px-6 max-w-6xl">
+        <div class="max-w-2xl">
+          <h2 class="font-bold text-3xl text-white tracking-tight">Connect your buckets and serve transforms in three steps.</h2>
+          <p class="mt-3 text-base text-slate-300">Keep every original object where it lives today and layer clean transform URLs on top.</p>
+        </div>
+        <div class="grid gap-6 grid-cols-1 md:grid-cols-3 mt-10">
+          <div class="p-6 bg-slate-900/70 border border-slate-800 rounded-xl">
+            <p class="font-bold font-mono text-sky-400 text-sm">01</p>
+            <h3 class="mt-2 font-semibold text-lg text-white">Attach S3, GCS, Hetzner, R2, or B2</h3>
+            <p class="mt-2 leading-relaxed text-slate-400 text-sm">Connect existing buckets with read-only or upload keys, or let the macOS desktop app discover local AWS, gcloud, and rclone profiles automatically.</p>
+          </div>
+          <div class="p-6 bg-slate-900/70 border border-slate-800 rounded-xl">
+            <p class="font-bold font-mono text-sky-400 text-sm">02</p>
+            <h3 class="mt-2 font-semibold text-lg text-white">Assign a cdnhq.org alias and policy</h3>
+            <p class="mt-2 leading-relaxed text-slate-400 text-sm">Give each bucket a clean alias like <code class="font-mono text-slate-200">media.cdnhq.org</code>, define named presets such as <code class="font-mono text-slate-200">og-card</code>, and set allowed widths or HMAC signing.</p>
+          </div>
+          <div class="p-6 bg-slate-900/70 border border-slate-800 rounded-xl">
+            <p class="font-bold font-mono text-sky-400 text-sm">03</p>
+            <h3 class="mt-2 font-semibold text-lg text-white">Deliver via URL, @storagehq/sdk, or MCP</h3>
+            <p class="mt-2 leading-relaxed text-slate-400 text-sm">Copy responsive <code class="font-mono text-slate-200">&lt;picture&gt;</code>, STX <code class="font-mono text-slate-200">&lt;CdnImage /&gt;</code>, Next.js loader, or <code class="font-mono text-slate-200">@storagehq/sdk</code> snippets, and purge edge caches in one click.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Comparison Matrix -->
+    <section id="compare" class="border-b border-slate-800/80">
+      <div class="mx-auto px-4 py-20 sm:px-6 max-w-6xl">
+        <div class="max-w-2xl">
+          <h2 class="font-bold text-3xl text-white tracking-tight">How StorageHQ compares to proprietary media CDNs.</h2>
+          <p class="mt-3 text-base text-slate-300">Keep full ownership of your buckets and folder paths while eliminating per-origin-image and credit markups.</p>
+        </div>
+        <div class="overflow-x-auto mt-10 bg-slate-900/80 border border-slate-800 rounded-2xl">
+          <table class="min-w-[760px] w-full text-left text-sm">
+            <thead class="font-mono text-slate-400 text-xs uppercase bg-slate-900 border-b border-slate-800">
+              <tr>
+                <th class="px-5 py-4">Capability</th>
+                <th class="px-5 py-4 text-sky-300">StorageHQ + cdnhq.org</th>
+                <th class="px-5 py-4">Cloudinary</th>
+                <th class="px-5 py-4">Imgix</th>
+                <th class="px-5 py-4">Cloudflare Images</th>
+              </tr>
+            </thead>
+            <tbody class="divide-slate-800 divide-y">
+              @foreach(comparisonRows as row)
+                <tr class="hover:bg-slate-800/30">
+                  <td class="px-5 py-4 font-medium text-white">{{ row.capability }}</td>
+                  <td class="px-5 py-4 font-medium text-sky-200">{{ row.storagehq }}</td>
+                  <td class="px-5 py-4 text-slate-400">{{ row.cloudinary }}</td>
+                  <td class="px-5 py-4 text-slate-400">{{ row.imgix }}</td>
+                  <td class="px-5 py-4 text-slate-400">{{ row.cloudflare }}</td>
+                </tr>
+              @endforeach
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- Native macOS Desktop App & @storagehq/sdk + MCP -->
+    <section id="desktop" class="border-b border-slate-800/80">
+      <div class="mx-auto px-4 py-20 sm:px-6 max-w-6xl">
+        <div class="grid gap-6 grid-cols-1 lg:grid-cols-2">
+          <div class="flex flex-col justify-between p-8 bg-slate-900/90 border border-sky-400/25 rounded-2xl">
+            <div>
+              <p class="font-mono text-sky-300 text-xs">Apple-notarized macOS desktop app</p>
+              <h2 class="mt-2 font-bold text-2xl text-white tracking-tight">Pure Craft AppKit on Apple Silicon. No Electron.</h2>
+              <p class="mt-3 leading-relaxed text-slate-300 text-sm">Browse S3, GCS, Hetzner, R2, and B2 in a native 6-tab AppKit cockpit (Media Gallery, Buckets, Presets, cdnhq.org &amp; CDNs, Audit Log, Local Creds). Pick files from Finder, tune presets live, copy HMAC-signed URLs, and purge caches in one click.</p>
+              <div class="mt-6 p-4 font-mono text-sky-200 text-xs bg-slate-950 border border-slate-800 rounded-xl">
+                <p class="text-slate-500"># Install notarized StorageHQ.app via Pantry</p>
+                <p class="mt-1">$ pantry install storagehq.org</p>
+              </div>
+            </div>
+            <div class="flex flex-wrap gap-3 items-center mt-6">
+              <a href="{{ dmgUrl }}" class="px-4 py-2.5 font-semibold text-slate-950 text-xs bg-sky-400 hover:bg-sky-300 rounded-lg transition-colors">Download .dmg ({{ releaseVersion }})</a>
+              <a href="https://github.com/hqorgs/storagehq/releases" class="px-4 py-2.5 font-medium text-slate-300 text-xs hover:text-white bg-slate-800/80 border border-slate-700 rounded-lg transition-colors">All Releases ↗</a>
+            </div>
+          </div>
+
+          <div class="flex flex-col justify-between p-8 bg-slate-900/90 border border-slate-800 rounded-2xl">
+            <div>
+              <p class="font-mono text-emerald-400 text-xs">Zero-dependency @storagehq/sdk &amp; 9-tool MCP</p>
+              <h2 class="mt-2 font-bold text-2xl text-white tracking-tight">Typed URL builder, HMAC signing, and webhook verification.</h2>
+              <p class="mt-3 leading-relaxed text-slate-300 text-sm">Works in Bun, Node, Cloudflare Workers, STX, Next.js, and Vue with zero runtime dependencies. Includes a 9-tool JSON-RPC 2.0 MCP server at <code class="font-mono text-slate-200">/api/mcp</code> for AI coding agents.</p>
+              <pre class="overflow-x-auto mt-6 p-4 font-mono text-slate-300 text-xs bg-slate-950 border border-slate-800 rounded-xl">import { StorageHQClient } from '@storagehq/sdk'
+
+const cdn = new StorageHQClient({ signingSecret: process.env.CDNHQ_SECRET })
+const hero = cdn.url('media', 'editorial/alpine-ridge.png', { preset: 'og-card' })
+const priv = cdn.signedUrl('studio', 'portraits/founder.png', { w: 640, f: 'avif' })</pre>
+            </div>
+            <div class="flex flex-wrap gap-2 mt-6 font-mono text-[11px] text-slate-400">
+              <span class="px-2.5 py-1 bg-slate-950 border border-slate-800 rounded">list_buckets</span>
+              <span class="px-2.5 py-1 bg-slate-950 border border-slate-800 rounded">list_presets</span>
+              <span class="px-2.5 py-1 bg-slate-950 border border-slate-800 rounded">inspect_asset_palette</span>
+              <span class="px-2.5 py-1 bg-slate-950 border border-slate-800 rounded">generate_responsive_snippets</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Monthly Plans + Stacks Bundle -->
+    <section id="plans" class="border-b border-slate-800/80">
+      <div class="mx-auto px-4 py-20 sm:px-6 max-w-6xl">
+        <div class="max-w-2xl">
+          <h2 class="font-bold text-3xl text-white tracking-tight">Flat monthly plans or $0 MIT self-hosting.</h2>
+          <p class="mt-3 text-base text-slate-300">Self-host for free today with full source code on GitHub. Hosted plans are in preview. All prices in USD.</p>
+        </div>
+
+        <div class="grid gap-5 grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 mt-10">
+          @foreach(plans as plan)
+            <article class="flex flex-col justify-between p-6 rounded-2xl border {{ plan.badge ? 'bg-slate-900 border-sky-400/60 shadow-lg' : 'bg-slate-900/70 border-slate-800' }}">
+              <div>
+                <div class="flex gap-2 items-center justify-between">
+                  <h3 class="font-semibold text-base text-sky-300">{{ plan.name }}</h3>
+                  @if(plan.badge)
+                    <span class="px-2 py-0.5 font-mono font-semibold text-[10px] text-slate-950 bg-sky-400 rounded-full">{{ plan.badge }}</span>
+                  @endif
+                </div>
+                <p class="mt-4 font-bold tabular-nums text-3xl text-white">
+                  {{ plan.cost }}<span class="font-normal text-slate-400 text-sm"> {{ plan.cadence }}</span>
+                </p>
+                <p class="mt-3 leading-relaxed text-slate-300 text-sm">{{ plan.detail }}</p>
+                <ul class="mt-5 pt-4 space-y-2 text-slate-400 text-xs border-slate-800 border-t">
+                  @foreach(plan.highlights as item)
+                    <li class="flex gap-2 items-start">
+                      <span class="text-emerald-400">✓</span>
+                      <span>{{ item }}</span>
+                    </li>
+                  @endforeach
+                </ul>
+              </div>
+              <a
+                href="{{ plan.id === 'free' ? site.repo : 'https://hqorgs.com/?storagehq=' + plan.id + '#bundle' }}"
+                class="block mt-6 px-4 py-2.5 text-center font-semibold text-xs rounded-lg transition-colors {{ plan.badge ? 'bg-sky-400 text-slate-950 hover:bg-sky-300' : 'bg-slate-800 text-slate-100 hover:bg-slate-700 border border-slate-700' }}"
+              >
+                {{ plan.id === 'free' ? 'Self-Host on GitHub ↗' : 'Estimate ' + plan.name + ' Plan ↗' }}
+              </a>
+            </article>
+          @endforeach
+        </div>
+
+        <div class="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between mt-8 p-6 bg-slate-900/90 border border-slate-700 rounded-2xl">
+          <div class="max-w-2xl">
+            <h3 class="font-semibold text-lg text-white">Using Stacks? Save 20% with the HQ Suite bundle.</h3>
+            <p class="mt-1.5 leading-relaxed text-slate-300 text-sm">With two eligible monthly Stripe plans, save 20% on base fees for 12 months. Run <code class="px-1.5 py-0.5 font-mono text-sky-200 text-xs bg-slate-950 rounded">buddy hq:connect bughq</code>, select the bundle check, and confirm in your billing inbox.</p>
+          </div>
+          <a class="shrink-0 px-4 py-2.5 font-semibold text-sky-300 text-sm bg-sky-400/10 hover:bg-sky-400/20 border border-sky-400/30 rounded-lg transition-colors" href="https://hqorgs.com/?storagehq=pro#bundle">
+            Estimate bundle savings ↗
+          </a>
+        </div>
+      </div>
+    </section>
+
+    <!-- HQ Orgs Suite -->
+    <section class="border-b border-slate-800/80">
+      <div class="mx-auto px-4 py-20 sm:px-6 max-w-6xl">
+        <div class="max-w-2xl">
+          <h2 class="font-bold text-3xl text-white tracking-tight">Part of the open-source HQ Orgs suite.</h2>
+          <p class="mt-3 text-base text-slate-300">Pair StorageHQ and cdnhq.org with InfraHQ multi-cloud deploys, BugHQ error monitoring, LogHQ log tailing, and StatusHQ uptime checks.</p>
+        </div>
+        <div class="grid gap-3 grid-cols-2 md:grid-cols-4 mt-8">
+          @foreach(hqApps as app)
+            <a href="{{ app.href }}" class="flex items-center justify-between p-4 bg-slate-900/70 hover:bg-slate-900 border border-slate-800 rounded-xl hover:border-slate-700 transition-colors">
+              <div>
+                <p class="font-semibold text-sm text-white">{{ app.name }}</p>
+                <p class="mt-0.5 font-mono text-slate-400 text-xs">{{ app.hint }}</p>
+              </div>
+              <span class="text-slate-500 text-xs">↗</span>
+            </a>
+          @endforeach
+        </div>
+      </div>
+    </section>
+
+    <!-- FAQ (Pure HTML details/summary, zero JS, strict CSP safe) -->
+    <section id="faq" class="border-b border-slate-800/80">
+      <div class="mx-auto px-4 py-20 sm:px-6 max-w-4xl">
+        <h2 class="font-bold text-3xl text-white tracking-tight">Frequently asked questions</h2>
+        <div class="mt-8 space-y-3">
+          @foreach(faqs as item)
+            <details class="p-5 bg-slate-900/70 border border-slate-800 rounded-xl group">
+              <summary class="flex gap-4 items-center justify-between font-semibold list-none text-base text-white cursor-pointer">
+                <span>{{ item.q }}</span>
+                <span class="font-mono text-sky-400 text-sm">+</span>
+              </summary>
+              <p class="mt-3 leading-relaxed text-slate-300 text-sm">{{ item.a }}</p>
+            </details>
+          @endforeach
+        </div>
+      </div>
+    </section>
+
+    <!-- Final CTA -->
+    <section class="mx-auto px-4 py-20 sm:px-6 max-w-6xl">
+      <div class="flex flex-col gap-6 items-start justify-between lg:flex-row lg:items-center p-8 sm:p-12 bg-slate-900 border border-slate-800 rounded-2xl">
+        <div class="max-w-xl">
+          <h2 class="font-bold text-3xl text-white tracking-tight">Front your buckets with cdnhq.org today.</h2>
+          <p class="mt-3 leading-relaxed text-slate-300 text-sm">Deploy on your own server with <code class="px-1.5 py-0.5 font-mono text-sky-200 text-xs bg-slate-950 rounded">./buddy deploy</code>, or install the Apple-notarized macOS app with <code class="px-1.5 py-0.5 font-mono text-sky-200 text-xs bg-slate-950 rounded">pantry install storagehq.org</code>.</p>
+        </div>
+        <div class="flex flex-wrap gap-3">
+          <a href="{{ site.repo }}" class="px-5 py-3 font-semibold text-slate-950 text-sm bg-sky-400 hover:bg-sky-300 rounded-lg transition-colors">Self-Host Free on GitHub ↗</a>
+          <a href="{{ dmgUrl }}" class="px-5 py-3 font-semibold text-slate-100 text-sm bg-slate-800 hover:bg-slate-700 border border-slate-700 rounded-lg transition-colors">Download Mac App</a>
+        </div>
       </div>
     </section>
   </main>
+
+  <footer class="border-slate-800/80 border-t">
+    <div class="grid gap-8 grid-cols-1 md:grid-cols-4 mx-auto px-4 py-12 sm:px-6 max-w-6xl text-sm">
+      <div class="space-y-3">
+        <a class="inline-flex gap-2.5 items-center font-bold text-base text-white tracking-tight" href="/">
+          <img src="/favicon.svg" width="26" height="26" alt="" class="rounded-md">
+          <span>Storage<span class="text-sky-400">HQ</span></span>
+        </a>
+        <p class="leading-relaxed text-slate-400 text-xs">Media-first multi-cloud bucket console and zero-ffmpeg on-the-fly CDN API on cdnhq.org.</p>
+      </div>
+      <div class="space-y-2">
+        <p class="font-semibold text-white text-xs tracking-wider uppercase">Product</p>
+        <ul class="space-y-1.5 text-slate-400 text-xs">
+          <li><a href="#cdnhq" class="hover:text-white">cdnhq.org API</a></li>
+          <li><a href="#capabilities" class="hover:text-white">Capabilities</a></li>
+          <li><a href="#compare" class="hover:text-white">Comparisons</a></li>
+          <li><a href="#plans" class="hover:text-white">Pricing &amp; Self-Host</a></li>
+        </ul>
+      </div>
+      <div class="space-y-2">
+        <p class="font-semibold text-white text-xs tracking-wider uppercase">Resources</p>
+        <ul class="space-y-1.5 text-slate-400 text-xs">
+          <li><a href="{{ site.repo }}" class="hover:text-white">GitHub Repository ↗</a></li>
+          <li><a href="https://github.com/hqorgs/storagehq/releases" class="hover:text-white">macOS Releases ↗</a></li>
+          <li><a href="/llms.txt" class="hover:text-white">llms.txt</a></li>
+          <li><a href="/api/plans" class="hover:text-white">Plans JSON API</a></li>
+        </ul>
+      </div>
+      <div class="space-y-2">
+        <p class="font-semibold text-white text-xs tracking-wider uppercase">HQ Orgs</p>
+        <ul class="space-y-1.5 text-slate-400 text-xs">
+          <li><a href="https://infrahq.org" class="hover:text-white">InfraHQ</a></li>
+          <li><a href="https://bughq.org" class="hover:text-white">BugHQ</a></li>
+          <li><a href="https://loghq.org" class="hover:text-white">LogHQ</a></li>
+          <li><a href="https://hqorgs.com" class="hover:text-white">hqorgs.com</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="flex flex-wrap gap-4 items-center justify-between mx-auto px-4 py-6 sm:px-6 max-w-6xl text-slate-500 text-xs border-slate-800/80 border-t">
+      <span>MIT License. Zero ffmpeg. Built on ts-images, ts-videos, ts-audio, ts-svg, ts-cloud, ts-charts, and ts-maps.</span>
+      <a href="{{ site.repo }}" class="hover:text-slate-300">{{ site.repo }}</a>
+    </div>
+  </footer>
 </body>
 </html>

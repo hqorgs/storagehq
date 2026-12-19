@@ -16,11 +16,14 @@ const headTitle = typeof pageTitle !== 'undefined' && pageTitle ? `${pageTitle} 
 const headDescription = typeof pageDescription !== 'undefined' && pageDescription ? pageDescription : site.description
 const headPath = typeof canonicalPath !== 'undefined' && canonicalPath ? canonicalPath : '/'
 const canonicalUrl = siteUrl ? `${siteUrl}${headPath}` : ''
-const ogImageUrl = siteUrl ? `${siteUrl}/assets/images/app-icon.png` : '/assets/images/app-icon.png'
+const ogImageUrl = siteUrl ? `${siteUrl}/og-image.svg` : '/og-image.svg'
 const robots = typeof noindex !== 'undefined' && noindex ? 'noindex, nofollow' : 'index, follow'
 const jsonLd = structuredDataJson()
 </script>
 <title>{{ headTitle }}</title>
+<link rel="icon" type="image/svg+xml" href="/favicon.svg">
+<link rel="icon" type="image/x-icon" href="/favicon.ico">
+<link rel="apple-touch-icon" href="/assets/images/app-icon.png">
 <meta name="description" content="{{ headDescription }}">
 <meta name="robots" content="{{ robots }}">
 @if(canonicalUrl)

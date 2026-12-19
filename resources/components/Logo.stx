@@ -2,11 +2,22 @@
 const href = String($props.href ?? '/')
 const compact = Boolean($props.compact ?? false)
 </script>
-<a href="{{ href }}" class="inline-flex gap-2.5 items-center text-fg-strong hover:opacity-90 transition-opacity">
-  <span class="inline-flex items-center justify-center h-8 w-8 rounded-lg shadow-sm" style="background: linear-gradient(135deg, #080c10 0%, #0e263b 52%, #0284c7 100%);">
-    <i class="h-4 w-4 text-sky-200 i-hugeicons-folder-02"></i>
-  </span>
+<a href="{{ href }}" class="inline-flex gap-2.5 items-center text-fg-strong hover:opacity-90 transition-opacity select-none">
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none" class="shrink-0 h-7 w-7 rounded-[8px] shadow-sm" aria-hidden="true">
+    <defs>
+      <linearGradient id="sthqLogoBg" x1="6" y1="4" x2="58" y2="60" gradientUnits="userSpaceOnUse">
+        <stop offset="0%" stop-color="#38BDF8" />
+        <stop offset="56%" stop-color="#0284C7" />
+        <stop offset="100%" stop-color="#0369A1" />
+      </linearGradient>
+    </defs>
+    <rect width="64" height="64" rx="16" fill="url(#sthqLogoBg)" />
+    <rect x="1" y="1" width="62" height="62" rx="15" stroke="#FFFFFF" stroke-opacity="0.22" stroke-width="1.5" />
+    <ellipse cx="32" cy="21" rx="15" ry="6" fill="#FFFFFF" />
+    <path d="M17 26.5C17 29.814 23.716 32.5 32 32.5C40.284 32.5 47 29.814 47 26.5V32C47 35.314 40.284 38 32 38C23.716 38 17 35.314 17 32V26.5Z" fill="#FFFFFF" fill-opacity="0.92" />
+    <path d="M17 37.5C17 40.814 23.716 43.5 32 43.5C40.284 43.5 47 40.814 47 37.5V43C47 46.314 40.284 49 32 49C23.716 49 17 46.314 17 43V37.5Z" fill="#FFFFFF" fill-opacity="0.82" />
+  </svg>
   @if(!compact)
-    <span class="font-semibold text-base tracking-tight">Storage<span class="text-accent">HQ</span></span>
+    <span class="font-semibold text-[15px] tracking-[-0.02em]">Storage<span class="text-accent">HQ</span></span>
   @endif
 </a>

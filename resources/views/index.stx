@@ -217,7 +217,7 @@ async function runMcpDemo(tool: string) {
   <div>
     <div class="mb-12 max-w-2xl">
       <h2 class="font-bold text-3xl text-fg-strong tracking-tight">Your buckets, your CDN, your media libraries.</h2>
-      <p class="mt-3 text-base text-fg-muted">StorageHQ never traps assets in proprietary storage. Keep originals in S3, Google Cloud Storage, Hetzner Object Storage, R2, or B2, and serve blazingly fast transforms over cdnhq.org or your own CDN.</p>
+      <p class="mt-3 text-base text-fg-muted">StorageHQ keeps originals untouched in S3, Google Cloud Storage, Hetzner Object Storage, R2, or B2, and delivers AVIF, WebP, video posters, and audio waveforms over cdnhq.org or your own CDN.</p>
     </div>
     <div class="grid gap-6 grid-cols-1 md:grid-cols-2 lg:grid-cols-3">
       @foreach(mediaPillars as pillar)

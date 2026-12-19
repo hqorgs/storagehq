@@ -18,7 +18,7 @@ function esc(v: string): string {
 }
 
 export function renderBucketResidencyMap(buckets: readonly BucketRecord[]): string {
-  const markers = buckets.map(b => ({
+  const rawMarkers = buckets.map(b => ({
     id: b.id,
     label: `${b.alias}.cdnhq.org`,
     sublabel: `${b.provider.toUpperCase()} ${b.region} (${b.residency})`,
@@ -29,6 +29,18 @@ export function renderBucketResidencyMap(buckets: readonly BucketRecord[]): stri
     provider: b.provider,
     status: 'healthy' as const,
   }))
+  const markers = rawMarkers.map((m, idx) => {
+    let lat = m.lat
+    let lon = m.lon
+    for (let prev = 0; prev < idx; prev++) {
+      const other = rawMarkers[prev]!
+      if (Math.abs(lat - other.lat) < 7 && Math.abs(lon - other.lon) < 12) {
+        lat += idx % 2 === 0 ? 6 : -6
+        lon += idx % 2 === 0 ? 4 : -4
+      }
+    }
+    return { ...m, lat, lon }
+  })
   const arcs = [
     { id: 'aws-eu', from: { lat: 45.84, lon: -119.7 }, to: { lat: 50.47, lon: 12.37 }, color: '#38bdf8', label: 'cdnhq.org Edge Shield US <-> EU', dashed: true },
     { id: 'eu-r2', from: { lat: 50.11, lon: 8.68 }, to: { lat: 37.77, lon: -122.42 }, color: '#0284c7', label: 'GCS Frankfurt -> Global R2', dashed: true },
@@ -65,7 +77,7 @@ export function renderBucketResidencyMap(buckets: readonly BucketRecord[]): stri
       const p = proj(lat!, lon!)
       return `${p.x},${p.y}`
     })
-    return `<path d="M${pts.join(' L')} Z" fill="var(--sthq-color-surface-raised)" stroke="var(--sthq-color-line-strong)" stroke-width="1" stroke-linejoin="round"/>`
+    return `<path d="M${pts.join(' L')} Z" fill="var(--sthq-color-surface-raised, #1e293b)" stroke="var(--sthq-color-line-strong, #334155)" stroke-width="1" stroke-linejoin="round"/>`
   }).join('')
   const arcSvg = arcs.map((a) => {
     const p1 = proj(a.from.lat, a.from.lon)
@@ -77,7 +89,10 @@ export function renderBucketResidencyMap(buckets: readonly BucketRecord[]): stri
   const pins = markers.map((m) => {
     const p = proj(m.lat, m.lon)
     const r = 6
-    return `<g data-marker-id="${esc(m.id)}"><circle cx="${p.x}" cy="${p.y}" r="13" fill="${m.color}" fill-opacity="0.18"/><circle cx="${p.x}" cy="${p.y}" r="${r}" fill="${m.color}" stroke="var(--sthq-color-panel)" stroke-width="1.5"><title>${esc(`${m.label} (${m.sublabel})`)}</title></circle><text x="${p.x + 10}" y="${p.y + 3.5}" font-size="10.5" font-weight="600" fill="currentColor" fill-opacity="0.88">${esc(m.label)}</text></g>`
+    const anchorLeft = m.lon < -90
+    const labelX = anchorLeft ? p.x - r - 6 : p.x + 10
+    const labelAnchor = anchorLeft ? ' text-anchor="end"' : ''
+    return `<g data-marker-id="${esc(m.id)}"><circle cx="${p.x}" cy="${p.y}" r="13" fill="${m.color}" fill-opacity="0.18"/><circle cx="${p.x}" cy="${p.y}" r="${r}" fill="${m.color}" stroke="var(--sthq-color-panel, #0f172a)" stroke-width="1.5"><title>${esc(`${m.label} (${m.sublabel})`)}</title></circle><text x="${labelX}" y="${p.y + 3.5}"${labelAnchor} font-size="10.5" font-weight="600" fill="currentColor" fill-opacity="0.88">${esc(m.label)}</text></g>`
   }).join('')
   return `<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}" role="img" aria-label="Global Bucket Residency Map" style="display:block;width:100%;height:auto">${land}${arcSvg}${pins}</svg>`
 }

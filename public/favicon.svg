@@ -1,17 +1,19 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
   <defs>
-    <linearGradient id="sthqBg" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0%" stop-color="#080C10"/>
-      <stop offset="52%" stop-color="#0E263B"/>
-      <stop offset="100%" stop-color="#0284C7"/>
+    <linearGradient id="sthqMarkBg" x1="6" y1="4" x2="58" y2="60" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#38BDF8"/>
+      <stop offset="56%" stop-color="#0284C7"/>
+      <stop offset="100%" stop-color="#0369A1"/>
     </linearGradient>
-    <linearGradient id="sthqLayer" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0%" stop-color="#E0F2FE"/>
-      <stop offset="100%" stop-color="#38BDF8"/>
-    </linearGradient>
+    <radialGradient id="sthqMarkLift" cx="20" cy="14" r="44" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.22"/>
+      <stop offset="100%" stop-color="#FFFFFF" stop-opacity="0"/>
+    </radialGradient>
   </defs>
-  <rect width="64" height="64" rx="15" fill="url(#sthqBg)"/>
-  <polygon points="32,14 50,24 32,34 14,24" fill="url(#sthqLayer)"/>
-  <polyline points="14,33 32,43 50,33" fill="none" stroke="#7DD3FC" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
-  <polyline points="14,42 32,52 50,42" fill="none" stroke="#38BDF8" stroke-opacity="0.7" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+  <rect width="64" height="64" rx="16" fill="url(#sthqMarkBg)"/>
+  <rect width="64" height="64" rx="16" fill="url(#sthqMarkLift)"/>
+  <rect x="1" y="1" width="62" height="62" rx="15" stroke="#FFFFFF" stroke-opacity="0.22" stroke-width="1.5"/>
+  <ellipse cx="32" cy="21" rx="15" ry="6" fill="#FFFFFF"/>
+  <path d="M17 26.5C17 29.814 23.716 32.5 32 32.5C40.284 32.5 47 29.814 47 26.5V32C47 35.314 40.284 38 32 38C23.716 38 17 35.314 17 32V26.5Z" fill="#FFFFFF" fill-opacity="0.92"/>
+  <path d="M17 37.5C17 40.814 23.716 43.5 32 43.5C40.284 43.5 47 40.814 47 37.5V43C47 46.314 40.284 49 32 49C23.716 49 17 46.314 17 43V37.5Z" fill="#FFFFFF" fill-opacity="0.82"/>
 </svg>

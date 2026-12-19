@@ -1,7 +1,7 @@
 {
   "name": "storagehq",
   "type": "module",
-  "version": "1.0.0-rc.4",
+  "version": "1.0.0-rc.5",
   "private": true,
   "description": "StorageHQ - Media-first multi-cloud bucket manager and zero-ffmpeg on-the-fly CDN API on cdnhq.org.",
   "author": "Chris Breuer <chris@stacksjs.com>",
