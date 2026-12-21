@@ -19,7 +19,7 @@ export default {
     category: 'public.app-category.developer-tools',
     url: envVars.STORAGEHQ_URL || 'https://storagehq.org',
     agent: true,
-    nativeScreens: ['Main'],
+    nativeScreens: ['Main', 'Settings'],
     urlSchemes: ['storagehq'],
     window: {
       width: 1300,
@@ -30,6 +30,7 @@ export default {
       trafficLights: [16, 16],
     },
     icon: 'resources/desktop/icon.png',
+    assets: { sidebar: 'resources/desktop/sidebar' },
     sandbox: true,
   },
 } satisfies DesktopConfig

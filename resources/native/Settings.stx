@@ -1,0 +1,116 @@
+<script client>
+import {
+  desktopScheme,
+  getAppVersionLabel,
+  getInitialWindowParam,
+  getLaunchAtLogin,
+  onDesktopMessage,
+  onDesktopScheme,
+  setLaunchAtLogin,
+} from './desktop-sync'
+import { desktopTheme, selectedTheme, selectTheme, themeOptions } from './desktop/appearance'
+
+const currentPane = state(getInitialWindowParam('pane') || 'general')
+const scheme = state(desktopScheme())
+const lightThemeId = state(selectedTheme('light'))
+const darkThemeId = state(selectedTheme('dark'))
+const lightThemes = themeOptions('light')
+const darkThemes = themeOptions('dark')
+const launchAtLogin = state(false)
+const appVersion = getAppVersionLabel()
+
+const theme = derived(() => {
+  const s = scheme()
+  return desktopTheme(s, s === 'dark' ? darkThemeId() : lightThemeId())
+})
+
+function pickTheme(mode: 'light' | 'dark', event: unknown): void {
+  const raw = (event && typeof event === 'object' && 'value' in event)
+    ? String((event as { value?: unknown }).value ?? '')
+    : String(event ?? '')
+  if (!raw)
+    return
+  selectTheme(mode, raw)
+  if (mode === 'dark')
+    darkThemeId.set(selectedTheme('dark'))
+  else
+    lightThemeId.set(selectedTheme('light'))
+}
+
+async function toggleLaunchAtLogin(nextVal: boolean): Promise<void> {
+  launchAtLogin.set(await setLaunchAtLogin(nextVal))
+}
+
+onMount(() => {
+  void getLaunchAtLogin().then(v => launchAtLogin.set(v))
+  const stopScheme = onDesktopScheme((next) => {
+    scheme.set(next)
+    lightThemeId.set(selectedTheme('light'))
+    darkThemeId.set(selectedTheme('dark'))
+  })
+  const stopMessages = onDesktopMessage((msg) => {
+    if (msg.type === 'storagehq:settings-pane' && typeof msg.pane === 'string' && msg.pane)
+      currentPane.set(msg.pane)
+    if (msg.type === 'storagehq:theme') {
+      lightThemeId.set(selectedTheme('light'))
+      darkThemeId.set(selectedTheme('dark'))
+    }
+  })
+  return () => {
+    stopScheme()
+    stopMessages()
+  }
+})
+</script>
+
+<SettingsWindow title="StorageHQ Settings" :pane="currentPane()" initialPane="general" storageKey="storagehq-settings" :theme="theme()">
+  <template #sidebar>
+    <SettingsSidebarGroup>
+      <SettingsSidebarItem id="general" label="General" symbol="gearshape.fill" tone="grey" keywords="appearance theme light dark login startup version" />
+      <SettingsSidebarItem id="cdn" label="CDN & Transforms" symbol="globe" tone="blue" keywords="cdnhq subdomain avif webp quality" />
+    </SettingsSidebarGroup>
+  </template>
+
+  <SettingsPane id="general" title="General" :active="true" keywords="appearance theme light dark login startup version">
+    <SettingsPaneHeader
+      symbol="externaldrive.connected.to.line.below.fill"
+      tone="blue"
+      title="StorageHQ Preferences"
+      description="Customize light and dark Rex themes and macOS desktop integration."
+    />
+
+    <SettingsGroup header="Appearance" footer="Applies immediately across all StorageHQ windows and follows macOS Light and Dark Mode.">
+      <SettingsRow label="Light theme" description="Used when macOS is in Light Mode." symbol="sun.max.fill" tone="orange" setting="light-theme" keywords="theme light appearance rex">
+        <Picker testID="light-theme" :options="lightThemes" :value="lightThemeId()" @change="pickTheme('light', $event)" />
+      </SettingsRow>
+      <SettingsRow label="Dark theme" description="Used when macOS is in Dark Mode." symbol="moon.fill" tone="indigo" setting="dark-theme" keywords="theme dark appearance rex">
+        <Picker testID="dark-theme" :options="darkThemes" :value="darkThemeId()" @change="pickTheme('dark', $event)" />
+      </SettingsRow>
+    </SettingsGroup>
+
+    <SettingsGroup header="Startup & About">
+      <SettingsRow label="Launch StorageHQ at login" description="Start StorageHQ automatically when you sign in to macOS." setting="launch-at-login" keywords="login startup">
+        <Switch variant="mac" :checked="launchAtLogin()" @change="toggleLaunchAtLogin($event)" />
+      </SettingsRow>
+      <SettingsRow label="Version" :description="appVersion" setting="version" keywords="version build" />
+    </SettingsGroup>
+  </SettingsPane>
+
+  <SettingsPane id="cdn" title="CDN & Transforms" keywords="cdnhq subdomain transforms">
+    <SettingsPaneHeader
+      symbol="slider.horizontal.3"
+      tone="blue"
+      title="cdnhq.org Edge & Transforms"
+      description="Zero-FFmpeg on-the-fly image, video poster, and audio waveform transforms."
+    />
+
+    <SettingsGroup header="Shortcuts">
+      <SettingsRow label="Switch sections" description="Jump between Gallery, Buckets, Presets, CDN, Audit, and Local Creds." setting="shortcut-sections">
+        <Text class="text-[12px] font-semibold" style="color: secondaryLabel" :text="'⌘1 - ⌘6'" />
+      </SettingsRow>
+      <SettingsRow label="Refresh buckets" description="Re-sync bucket indexes, presets, and local credentials." setting="shortcut-refresh">
+        <Text class="text-[12px] font-semibold" style="color: secondaryLabel" :text="'⌘R'" />
+      </SettingsRow>
+    </SettingsGroup>
+  </SettingsPane>
+</SettingsWindow>
