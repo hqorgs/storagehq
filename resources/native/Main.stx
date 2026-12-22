@@ -377,7 +377,7 @@ onMount(() => {
   <rect :if="scheme() === 'light'" x="1.25" y="1.25" width="37.5" height="31.5" rx="9.25" fill="none" stroke="#ffffff" stroke-opacity="0.6" stroke-width="0.9" />
   <rect x="2" y="2" width="36" height="30" rx="8.5" :fill="sidebarIconTile(scheme())" :fill-opacity="scheme() === 'dark' ? 0.82 : 0.9" stroke="#000000" :stroke-opacity="scheme() === 'dark' ? 0.45 : 0.24" stroke-width="0.85" />
   <rect x="2.7" y="2.7" width="34.6" height="28.6" rx="7.9" fill="none" stroke="#ffffff" :stroke-opacity="scheme() === 'dark' ? 0.22 : 0.38" stroke-width="0.85" />
-  <path :d="sidebarIconPath('gallery')" fill="none" :stroke="sidebarIconStroke(scheme(), (scheme() === 'dark' ? darkThemeId() : lightThemeId()), iconMode())" :stroke-opacity="activeSection() === 'gallery' ? 1 : 0.92" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+  <path :d="sidebarIconPath('gallery')" fill="none" :stroke="sidebarIconStroke(scheme(), (scheme() === 'dark' ? darkThemeId() : lightThemeId()), iconMode())" :stroke-opacity="activeTab() === 'gallery' ? 1 : 0.92" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
 </svg>
             <DesktopSidebarLabel :style="activeTab() === 'gallery' ? theme().text : theme().sidebarText" :text="'Media Gallery (' + assets().length + ')'" />
           </DesktopSidebarItem>
@@ -386,7 +386,7 @@ onMount(() => {
   <rect :if="scheme() === 'light'" x="1.25" y="1.25" width="37.5" height="31.5" rx="9.25" fill="none" stroke="#ffffff" stroke-opacity="0.6" stroke-width="0.9" />
   <rect x="2" y="2" width="36" height="30" rx="8.5" :fill="sidebarIconTile(scheme())" :fill-opacity="scheme() === 'dark' ? 0.82 : 0.9" stroke="#000000" :stroke-opacity="scheme() === 'dark' ? 0.45 : 0.24" stroke-width="0.85" />
   <rect x="2.7" y="2.7" width="34.6" height="28.6" rx="7.9" fill="none" stroke="#ffffff" :stroke-opacity="scheme() === 'dark' ? 0.22 : 0.38" stroke-width="0.85" />
-  <path :d="sidebarIconPath('buckets')" fill="none" :stroke="sidebarIconStroke(scheme(), (scheme() === 'dark' ? darkThemeId() : lightThemeId()), iconMode())" :stroke-opacity="activeSection() === 'buckets' ? 1 : 0.92" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+  <path :d="sidebarIconPath('buckets')" fill="none" :stroke="sidebarIconStroke(scheme(), (scheme() === 'dark' ? darkThemeId() : lightThemeId()), iconMode())" :stroke-opacity="activeTab() === 'buckets' ? 1 : 0.92" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
 </svg>
             <DesktopSidebarLabel :style="activeTab() === 'buckets' ? theme().text : theme().sidebarText" :text="'All Buckets (' + buckets().length + ')'" />
           </DesktopSidebarItem>
@@ -395,7 +395,7 @@ onMount(() => {
   <rect :if="scheme() === 'light'" x="1.25" y="1.25" width="37.5" height="31.5" rx="9.25" fill="none" stroke="#ffffff" stroke-opacity="0.6" stroke-width="0.9" />
   <rect x="2" y="2" width="36" height="30" rx="8.5" :fill="sidebarIconTile(scheme())" :fill-opacity="scheme() === 'dark' ? 0.82 : 0.9" stroke="#000000" :stroke-opacity="scheme() === 'dark' ? 0.45 : 0.24" stroke-width="0.85" />
   <rect x="2.7" y="2.7" width="34.6" height="28.6" rx="7.9" fill="none" stroke="#ffffff" :stroke-opacity="scheme() === 'dark' ? 0.22 : 0.38" stroke-width="0.85" />
-  <path :d="sidebarIconPath('presets')" fill="none" :stroke="sidebarIconStroke(scheme(), (scheme() === 'dark' ? darkThemeId() : lightThemeId()), iconMode())" :stroke-opacity="activeSection() === 'presets' ? 1 : 0.92" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+  <path :d="sidebarIconPath('presets')" fill="none" :stroke="sidebarIconStroke(scheme(), (scheme() === 'dark' ? darkThemeId() : lightThemeId()), iconMode())" :stroke-opacity="activeTab() === 'presets' ? 1 : 0.92" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
 </svg>
             <DesktopSidebarLabel :style="activeTab() === 'presets' ? theme().text : theme().sidebarText" :text="'Presets (' + presets().length + ')'" />
           </DesktopSidebarItem>
@@ -404,7 +404,7 @@ onMount(() => {
   <rect :if="scheme() === 'light'" x="1.25" y="1.25" width="37.5" height="31.5" rx="9.25" fill="none" stroke="#ffffff" stroke-opacity="0.6" stroke-width="0.9" />
   <rect x="2" y="2" width="36" height="30" rx="8.5" :fill="sidebarIconTile(scheme())" :fill-opacity="scheme() === 'dark' ? 0.82 : 0.9" stroke="#000000" :stroke-opacity="scheme() === 'dark' ? 0.45 : 0.24" stroke-width="0.85" />
   <rect x="2.7" y="2.7" width="34.6" height="28.6" rx="7.9" fill="none" stroke="#ffffff" :stroke-opacity="scheme() === 'dark' ? 0.22 : 0.38" stroke-width="0.85" />
-  <path :d="sidebarIconPath('cdn')" fill="none" :stroke="sidebarIconStroke(scheme(), (scheme() === 'dark' ? darkThemeId() : lightThemeId()), iconMode())" :stroke-opacity="activeSection() === 'cdn' ? 1 : 0.92" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+  <path :d="sidebarIconPath('cdn')" fill="none" :stroke="sidebarIconStroke(scheme(), (scheme() === 'dark' ? darkThemeId() : lightThemeId()), iconMode())" :stroke-opacity="activeTab() === 'cdn' ? 1 : 0.92" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
 </svg>
             <DesktopSidebarLabel :style="activeTab() === 'cdn' ? theme().text : theme().sidebarText" :text="'cdnhq.org & CDNs'" />
           </DesktopSidebarItem>
@@ -413,7 +413,7 @@ onMount(() => {
   <rect :if="scheme() === 'light'" x="1.25" y="1.25" width="37.5" height="31.5" rx="9.25" fill="none" stroke="#ffffff" stroke-opacity="0.6" stroke-width="0.9" />
   <rect x="2" y="2" width="36" height="30" rx="8.5" :fill="sidebarIconTile(scheme())" :fill-opacity="scheme() === 'dark' ? 0.82 : 0.9" stroke="#000000" :stroke-opacity="scheme() === 'dark' ? 0.45 : 0.24" stroke-width="0.85" />
   <rect x="2.7" y="2.7" width="34.6" height="28.6" rx="7.9" fill="none" stroke="#ffffff" :stroke-opacity="scheme() === 'dark' ? 0.22 : 0.38" stroke-width="0.85" />
-  <path :d="sidebarIconPath('audit')" fill="none" :stroke="sidebarIconStroke(scheme(), (scheme() === 'dark' ? darkThemeId() : lightThemeId()), iconMode())" :stroke-opacity="activeSection() === 'audit' ? 1 : 0.92" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+  <path :d="sidebarIconPath('audit')" fill="none" :stroke="sidebarIconStroke(scheme(), (scheme() === 'dark' ? darkThemeId() : lightThemeId()), iconMode())" :stroke-opacity="activeTab() === 'audit' ? 1 : 0.92" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
 </svg>
             <DesktopSidebarLabel :style="activeTab() === 'audit' ? theme().text : theme().sidebarText" :text="'Audit Log (' + auditLogs().length + ')'" />
           </DesktopSidebarItem>
@@ -422,7 +422,7 @@ onMount(() => {
   <rect :if="scheme() === 'light'" x="1.25" y="1.25" width="37.5" height="31.5" rx="9.25" fill="none" stroke="#ffffff" stroke-opacity="0.6" stroke-width="0.9" />
   <rect x="2" y="2" width="36" height="30" rx="8.5" :fill="sidebarIconTile(scheme())" :fill-opacity="scheme() === 'dark' ? 0.82 : 0.9" stroke="#000000" :stroke-opacity="scheme() === 'dark' ? 0.45 : 0.24" stroke-width="0.85" />
   <rect x="2.7" y="2.7" width="34.6" height="28.6" rx="7.9" fill="none" stroke="#ffffff" :stroke-opacity="scheme() === 'dark' ? 0.22 : 0.38" stroke-width="0.85" />
-  <path :d="sidebarIconPath('creds')" fill="none" :stroke="sidebarIconStroke(scheme(), (scheme() === 'dark' ? darkThemeId() : lightThemeId()), iconMode())" :stroke-opacity="activeSection() === 'creds' ? 1 : 0.92" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+  <path :d="sidebarIconPath('creds')" fill="none" :stroke="sidebarIconStroke(scheme(), (scheme() === 'dark' ? darkThemeId() : lightThemeId()), iconMode())" :stroke-opacity="activeTab() === 'creds' ? 1 : 0.92" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
 </svg>
             <DesktopSidebarLabel :style="activeTab() === 'creds' ? theme().text : theme().sidebarText" :text="'Local Creds (' + localSources().length + ')'" />
           </DesktopSidebarItem>
@@ -431,7 +431,7 @@ onMount(() => {
         <View class="my-[5px] h-[1px]" :style="theme().track" />
         <Text class="px-[10px] font-semibold text-[10px]" :style="theme().caption" :text="'BUCKETS'" />
         <ScrollView class="h-[190px]">
-          <View class="flex-col gap-[4px]">
+          <View class="flex-col gap-[4px] pr-[10px]">
             <Pressable @click="selectedBucket.set('all'); activeTab.set('gallery')" class="px-[10px] py-[6px] rounded-[7px]" :style="selectedBucket() === 'all' ? theme().selection : theme().plain">
               <Text class="text-[12px]" :style="selectedBucket() === 'all' ? theme().text : theme().sidebarText" :text="'All Buckets'" />
             </Pressable>
@@ -513,7 +513,12 @@ onMount(() => {
         </View>
 
         <ScrollView class="flex-1">
-          <View class="flex-col gap-[8px]">
+          <View :if="visibleAssets().length === 0" class="flex-col items-center justify-center gap-[8px] p-[32px] mt-[12px] rounded-[12px] border" :style="theme().card">
+            <Icon symbol="photo.on.rectangle.angled" class="h-[24px] w-[24px]" :style="theme().secondary" />
+            <Text class="font-semibold text-[14px]" :style="theme().text" :text="assets().length === 0 ? 'No media indexed yet' : 'No matching assets'" />
+            <Text class="text-[12px]" :style="theme().secondary" :text="assets().length === 0 ? 'Pick a file from Finder or sync your connected buckets to preview and transform assets.' : 'Try clearing your search or switching the media filter.'" />
+          </View>
+          <View :if="visibleAssets().length > 0" class="flex-col gap-[8px] pr-[8px]">
             <Pressable
               :for="a in visibleAssets()"
               :key="a.id"
@@ -540,7 +545,7 @@ onMount(() => {
       <View :if="activeTab() === 'buckets'" class="flex-1 flex-col gap-[10px]">
         <Text class="font-bold text-[16px]" :style="theme().text" :text="'Connected Multi-Cloud Buckets'" />
         <ScrollView class="flex-1">
-          <View class="flex-col gap-[8px]">
+          <View class="flex-col gap-[8px] pr-[8px]">
             <View :for="b in buckets()" :key="b.id" class="flex-row items-center justify-between p-[14px] rounded-[10px] border" :style="theme().card">
               <View class="flex-col gap-[3px]">
                 <Text class="font-semibold text-[14px]" :style="theme().text" :text="b.name" />
@@ -560,7 +565,7 @@ onMount(() => {
       <View :if="activeTab() === 'presets'" class="flex-1 flex-col gap-[10px]">
         <Text class="font-bold text-[16px]" :style="theme().text" :text="'Named Transform Presets (?preset=<slug>)'" />
         <ScrollView class="flex-1">
-          <View class="flex-col gap-[8px]">
+          <View class="flex-col gap-[8px] pr-[8px]">
             <View :for="p in presets()" :key="p.slug" class="flex-row items-center justify-between p-[14px] rounded-[10px] border" :style="theme().card">
               <View class="flex-col gap-[3px]">
                 <Text class="font-semibold text-[13px]" :style="theme().text" :text="p.name + ' (?preset=' + p.slug + ')'" />
@@ -577,7 +582,7 @@ onMount(() => {
       <View :if="activeTab() === 'cdn'" class="flex-1 flex-col gap-[10px]">
         <Text class="font-bold text-[16px]" :style="theme().text" :text="'cdnhq.org Edge & BYO CDN Purge'" />
         <ScrollView class="flex-1">
-          <View class="flex-col gap-[8px]">
+          <View class="flex-col gap-[8px] pr-[8px]">
             <View :for="b in buckets()" :key="b.id" class="flex-row items-center justify-between p-[14px] rounded-[10px] border" :style="theme().card">
               <View class="flex-col gap-[3px]">
                 <Text class="font-semibold text-[13px]" :style="theme().link" :text="b.cdnEndpoint" />
@@ -594,7 +599,7 @@ onMount(() => {
       <View :if="activeTab() === 'audit'" class="flex-1 flex-col gap-[10px]">
         <Text class="font-bold text-[16px]" :style="theme().text" :text="'Immutable Security & CDN Audit Log'" />
         <ScrollView class="flex-1">
-          <View class="flex-col gap-[8px]">
+          <View class="flex-col gap-[8px] pr-[8px]">
             <View :for="ev in auditLogs()" :key="ev.id" class="flex-col gap-[3px] p-[12px] rounded-[10px] border" :style="theme().card">
               <Text class="font-semibold text-[12px]" :style="theme().link" :text="ev.action + ' · ' + ev.target" />
               <Text class="text-[11px]" :style="theme().text" :text="ev.detail" />
@@ -607,7 +612,7 @@ onMount(() => {
       <View :if="activeTab() === 'creds'" class="flex-1 flex-col gap-[10px]">
         <Text class="font-bold text-[16px]" :style="theme().text" :text="'Discovered Local Storage Credentials'" />
         <ScrollView class="flex-1">
-          <View class="flex-col gap-[8px]">
+          <View class="flex-col gap-[8px] pr-[8px]">
             <View :for="s in localSources()" :key="s.provider + '-' + s.label" class="flex-col gap-[2px] p-[12px] rounded-[10px] border" :style="theme().card">
               <Text class="font-semibold text-[13px]" :style="theme().text" :text="s.provider.toUpperCase() + ' · ' + s.label" />
               <Text class="text-[11px]" :style="theme().secondary" :text="s.source" />
@@ -619,6 +624,10 @@ onMount(() => {
 
     <View class="flex-col gap-[10px] mr-[10px] my-[10px] p-[18px] w-[352px] rounded-[14px] border" :style="theme().pane">
       <Text class="font-semibold text-[11px]" :style="theme().link" :text="'CDNHQ.ORG TRANSFORM STUDIO'" />
+      <View :if="activeAsset() === null" class="flex-col gap-[6px] p-[14px] mt-[6px] rounded-[10px] border" :style="theme().card">
+        <Text class="font-semibold text-[13px]" :style="theme().text" :text="'Select an asset to transform'" />
+        <Text class="text-[11px]" :style="theme().secondary" :text="'Apply named presets, resize widths, AVIF/WebP formats, HMAC signing, and copy STX or SDK snippets.'" />
+      </View>
       <View :if="activeAsset() !== null" class="flex-col gap-[9px]">
         <View class="items-center justify-center h-[100px] rounded-[10px]" :style="'background-color: ' + (activeAsset()?.dominantColor || '#0284C7')">
           <Text class="font-semibold text-[13px]" style="color: #FFFFFF" :text="activeAsset()?.filename || ''" />
