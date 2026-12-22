@@ -300,7 +300,7 @@ async function refreshStorage(): Promise<void> {
 onMount(() => {
   setNativeAppMenus([
     {
-      title: 'Go',
+      label: 'Go',
       items: [
         { id: 'nav-gallery', label: 'Media Gallery', shortcut: 'cmd+1', icon: 'photo.on.rectangle.angled' },
         { id: 'nav-buckets', label: 'All Buckets', shortcut: 'cmd+2', icon: 'tray.full.fill' },
