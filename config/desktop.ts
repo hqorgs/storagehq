@@ -18,7 +18,7 @@ export default {
     minimumSystemVersion: '13.0',
     category: 'public.app-category.developer-tools',
     url: envVars.STORAGEHQ_URL || 'https://storagehq.org',
-    agent: true,
+    agent: { port: 47908 },
     nativeScreens: ['Main', 'Settings'],
     urlSchemes: ['storagehq'],
     window: {
