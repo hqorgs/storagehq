@@ -106,10 +106,10 @@ onMount(() => {
 
     <SettingsGroup header="Shortcuts">
       <SettingsRow label="Switch sections" description="Jump between Gallery, Buckets, Presets, CDN, Audit, and Local Creds." setting="shortcut-sections">
-        <Text class="text-[12px] font-semibold" style="color: secondaryLabel" :text="'⌘1 - ⌘6'" />
+        <Text class="text-[12px] font-semibold" :style="theme().secondary" :text="'⌘1 - ⌘6'" />
       </SettingsRow>
       <SettingsRow label="Refresh buckets" description="Re-sync bucket indexes, presets, and local credentials." setting="shortcut-refresh">
-        <Text class="text-[12px] font-semibold" style="color: secondaryLabel" :text="'⌘R'" />
+        <Text class="text-[12px] font-semibold" :style="theme().secondary" :text="'⌘R'" />
       </SettingsRow>
     </SettingsGroup>
   </SettingsPane>
