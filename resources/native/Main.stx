@@ -3,6 +3,7 @@ import {
   desktopScheme,
   onDesktopCommand,
   onDesktopMessage,
+  onDesktopCommandKey,
   onDesktopScheme,
   openNativeSettingsWindow,
   setNativeAppMenus,
@@ -10,6 +11,7 @@ import {
 import { desktopTheme, selectedTheme } from './desktop/appearance'
 
 const scheme = state(desktopScheme())
+const commandHeld = state(false)
 const lightThemeId = state(selectedTheme('light'))
 const darkThemeId = state(selectedTheme('dark'))
 const theme = derived(() => {
@@ -313,6 +315,7 @@ onMount(() => {
       ],
     },
   ])
+  const stopModifiers = onDesktopCommandKey(held => commandHeld.set(held))
   const stopScheme = onDesktopScheme((next) => {
     scheme.set(next)
     lightThemeId.set(selectedTheme('light'))
@@ -344,6 +347,7 @@ onMount(() => {
   })
   void refreshStorage()
   return () => {
+    stopModifiers()
     stopScheme()
     stopCmd()
     stopMsg()
@@ -417,7 +421,7 @@ onMount(() => {
         <DesktopSidebarItem class="h-[30px]" :style="theme().plain" @click="openNativeSettingsWindow('general')">
           <Icon symbol="gearshape.fill" class="h-[13px] w-[13px]" :style="theme().sidebarText" />
           <DesktopSidebarLabel :style="theme().sidebarText" :text="'Settings'" />
-          <Text class="text-[10px]" :style="theme().caption" :text="'⌘,'" />
+          <Text :if="commandHeld()" class="text-[10px]" :style="theme().caption" :text="'⌘,'" />
         </DesktopSidebarItem>
         <View class="h-[1px] mx-[4px]" :style="theme().track" />
         <Pressable @click="pickAndUploadFile()" class="items-center justify-center h-[32px] rounded-[8px] border" :style="theme().button">
