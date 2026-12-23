@@ -500,24 +500,37 @@ onMount(() => {
         </ScrollView>
       </View>
 
-      <View class="flex-col gap-[6px]">
-        <DesktopSidebarItem class="h-[30px]" :style="theme().plain" @click="openNativeSettingsWindow('general')">
-          <Icon symbol="gearshape.fill" class="h-[13px] w-[13px]" :style="theme().sidebarText" />
-          <DesktopSidebarLabel :style="theme().sidebarText" :text="'Settings'" />
-          <Text :if="commandHeld()" class="text-[10px]" :style="theme().caption" :text="'⌘,'" />
-        </DesktopSidebarItem>
-        <View class="h-[1px] mx-[4px]" :style="theme().track" />
-        <Pressable @click="pickAndUploadFile()" class="items-center justify-center h-[32px] rounded-[8px] border" :style="theme().button">
-          <Text class="font-semibold text-[12px]" :style="theme().text" :text="'Pick File from Finder'" />
+      <DesktopSidebarFooter>
+        <Pressable testID="nav-settings" class="items-center justify-center h-[28px] w-[28px] rounded-[6px]" @click="openNativeSettingsWindow('themes')">
+          <Icon symbol="line.3.horizontal.circle" class="h-[16px] w-[16px]" :style="theme().sidebarText" />
         </Pressable>
-        <Pressable @click="refreshStorage()" class="items-center justify-center h-[32px] rounded-[8px]" :style="theme().primary">
-          <Text class="font-semibold text-[12px]" :style="theme().onPrimary" :text="'Sync Buckets'" />
+        <Text :if="commandHeld()" class="text-[10px]" :style="theme().caption" :text="'⌘,'" />
+        <View class="flex-1" />
+        <Pressable testID="sidebar-upload" class="items-center justify-center h-[28px] w-[28px] rounded-[6px]" @click="pickAndUploadFile()">
+          <Icon symbol="arrow.up.doc" class="h-[15px] w-[15px]" :style="theme().sidebarText" />
         </Pressable>
-      </View>
+        <Pressable testID="sidebar-sync" class="items-center justify-center h-[28px] w-[28px] rounded-[6px]" @click="refreshStorage()">
+          <Icon symbol="arrow.clockwise" class="h-[15px] w-[15px]" :style="theme().sidebarText" />
+        </Pressable>
+      </DesktopSidebarFooter>
     </DesktopSidebar>
 
-    <DesktopPane testID="storagehq-workspace" class="flex-1 flex-col gap-[12px] p-[20px]" :style="theme().pane">
-      <View :if="toastText() !== ''" class="px-[12px] py-[8px] rounded-[8px] border" :style="theme().tint">
+    <DesktopPane testID="storagehq-workspace" class="flex-1 flex-col gap-[14px] p-[20px] relative" :style="theme().pane">
+      <View class="flex-row items-center justify-between">
+        <Text class="font-bold text-[15px]" :style="theme().text" :text="activeTab() === 'gallery' ? 'Media Gallery' : (activeTab() === 'buckets' ? 'All Buckets' : (activeTab() === 'presets' ? 'Transform Presets' : (activeTab() === 'cdn' ? 'cdnhq.org & CDNs' : (activeTab() === 'audit' ? 'Audit Log' : 'Local Credentials'))))" />
+        <View class="flex-row items-center gap-[8px]">
+          <Pressable @click="refreshStorage()" class="flex-row items-center gap-[5px] px-[11px] h-[28px] rounded-[7px] border" :style="theme().button">
+            <Icon symbol="arrow.clockwise" class="h-[11px] w-[11px]" :style="theme().text" />
+            <Text class="font-medium text-[12px]" :style="theme().text" :text="'Sync'" />
+          </Pressable>
+          <Pressable @click="pickAndUploadFile()" class="flex-row items-center gap-[5px] px-[12px] h-[28px] rounded-[7px]" :style="theme().primary">
+            <Icon symbol="plus" class="h-[11px] w-[11px]" :style="theme().onPrimary" />
+            <Text class="font-semibold text-[12px]" :style="theme().onPrimary" :text="'Upload File'" />
+          </Pressable>
+        </View>
+      </View>
+
+      <View :if="toastText() !== ''" class="absolute bottom-[18px] right-[20px] px-[12px] py-[8px] rounded-[8px] border" :style="theme().card">
         <Text class="font-medium text-[12px]" :style="theme().link" :text="toastText()" />
       </View>
 

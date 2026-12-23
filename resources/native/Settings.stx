@@ -107,6 +107,7 @@ onMount(() => {
 
   <SettingsPane id="general" title="General" :active="true" keywords="appearance theme light dark login startup version">
     <SettingsPaneHeader
+      appIcon="bundle://AppIcon"
       symbol="externaldrive.connected.to.line.below.fill"
       tone="blue"
       title="StorageHQ Preferences"
