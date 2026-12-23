@@ -16,7 +16,7 @@ import { notifyOtherWindows, readCraftStorage, writeCraftStorage } from '../desk
 
 export type Scheme = DesktopScheme
 
-const BRAND_TINT_HEX = '#475569'
+const BRAND_TINT_HEX = '#0284c7'
 const DEFAULT_LIGHT_ID = 'silver-point-light'
 const DEFAULT_DARK_ID = 'charcoal-atelier'
 
@@ -34,7 +34,29 @@ export const themeOptions = appearance.themeOptions
 export const themeSwatches = appearance.themeSwatches
 export const selectedTheme = appearance.selectedTheme
 export const selectTheme = appearance.selectTheme
-export const desktopTheme = appearance.desktopTheme
+export const desktopTheme: typeof appearance.desktopTheme = (scheme, id) => {
+  const base = appearance.desktopTheme(scheme, id)
+  const isDark = scheme === 'dark'
+  if ((isDark && base.id === DEFAULT_DARK_ID) || (!isDark && base.id === DEFAULT_LIGHT_ID)) {
+    const ocean = isDark ? '#38bdf8' : '#0284c7'
+    const oceanSolid = '#0284c7'
+    const oceanSoft = isDark ? '#0284c72b' : '#e0f2fe'
+    const oceanBorder = isDark ? '#38bdf84d' : '#0284c73d'
+    return {
+      ...base,
+      accent: ocean,
+      accentSolid: oceanSolid,
+      accentOnSolid: '#ffffff',
+      accentContainer: oceanSoft,
+      primary: { backgroundColor: oceanSolid, borderColor: oceanSolid },
+      onPrimary: { color: '#ffffff' },
+      link: { color: ocean },
+      selected: { backgroundColor: oceanSoft, borderColor: oceanBorder },
+      tint: { backgroundColor: oceanSoft },
+    }
+  }
+  return base
+}
 export const desktopThemeCss = appearance.cssVariables
 
 export const interfaceOptions = appearance.interfaceOptions
