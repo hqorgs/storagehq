@@ -1,4 +1,6 @@
 <script client>
+import type { LaunchSplashFrame, LaunchSplashPhase } from '@stacksjs/stx/native/desktop'
+import { computeLaunchSplashVisuals, playLaunchSplash, takeLaunchSplash } from '@stacksjs/stx/native/desktop'
 import {
   desktopScheme,
   onDesktopCommand,
@@ -300,6 +302,49 @@ async function refreshStorage(): Promise<void> {
   }
 }
 
+
+const _initialLaunchSplash = takeLaunchSplash()
+const _splashPhase = state<LaunchSplashPhase>(_initialLaunchSplash ? 'full' : 'done')
+const _splashCollapse = state(_initialLaunchSplash ? 0 : 1)
+const _splashOpacity = state(_initialLaunchSplash ? 1 : 0)
+const _splashExit = state(_initialLaunchSplash ? 0 : 1)
+const _splashGlyphs = [
+  { char: "S", base: [251, 251, 252] as const, muted: [99, 103, 109] as const, x: 0, cx: 12.56 },
+  { char: "t", base: [251, 251, 252] as const, muted: [99, 103, 109] as const, x: 25.1, cx: 31.83 },
+  { char: "o", base: [251, 251, 252] as const, muted: [99, 103, 109] as const, x: 38.5, cx: 49.62 },
+  { char: "r", base: [251, 251, 252] as const, muted: [99, 103, 109] as const, x: 60.7, cx: 67.52 },
+  { char: "a", base: [251, 251, 252] as const, muted: [99, 103, 109] as const, x: 74.4, cx: 84.87 },
+  { char: "g", base: [251, 251, 252] as const, muted: [99, 103, 109] as const, x: 95.4, cx: 106.92 },
+  { char: "e", base: [251, 251, 252] as const, muted: [99, 103, 109] as const, x: 118.5, cx: 129.25 },
+  { char: "H", base: [148, 163, 184] as const, muted: [65, 74, 86] as const, x: 140, cx: 154.31 },
+  { char: "Q", base: [148, 163, 184] as const, muted: [65, 74, 86] as const, x: 168.6, cx: 183.56 },
+] as const
+const splash = derived(() => computeLaunchSplashVisuals({
+  phase: _splashPhase(),
+  collapse: _splashCollapse(),
+  opacity: _splashOpacity(),
+  exit: _splashExit(),
+  scheme: scheme(),
+  backgroundHex: theme().backgroundHex || '#121214',
+  cursorHex: theme().cursorHex,
+  darkStartRgb: [24, 30, 38],
+  lightStartRgb: [24, 30, 38],
+  glyphs: _splashGlyphs,
+  stageWidth: 291,
+}))
+const dashboardShellStyle = derived(() => splash().dashboardStyle(theme().canvas))
+onMount(() => {
+  if (_splashPhase() === 'done')
+    return
+  return playLaunchSplash((frame: LaunchSplashFrame) => {
+    batch(() => {
+      _splashPhase.set(frame.phase)
+      _splashCollapse.set(frame.collapse)
+      _splashOpacity.set(frame.opacity)
+      _splashExit.set(frame.exit)
+    })
+  })
+})
 onMount(() => {
   setNativeAppMenus([
     {
@@ -358,7 +403,7 @@ onMount(() => {
 </script>
 
 <DesktopWindow testID="storagehq-main">
-  <DesktopLayout :style="theme().canvas">
+  <DesktopLayout :style="dashboardShellStyle()">
     <DesktopSidebar class="w-[236px] justify-between pb-[14px] pt-[46px] px-[12px]">
       <View class="flex-col gap-[5px]">
         <View class="flex-row items-center justify-between mb-[6px] px-[8px]">
@@ -714,4 +759,5 @@ onMount(() => {
       </View>
     </View>
   </DesktopLayout>
+  <NativeLaunchSplash :splash="splash()" baseBgClass="bg-[#181e26]" :stageWidth="291" :wordmarkWidth="205" />
 </DesktopWindow>
