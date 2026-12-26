@@ -73,17 +73,17 @@
     "build:desktop": "./buddy build:desktop"
   },
   "dependencies": {
-    "@stacksjs/actions": "^0.75.886",
-    "@stacksjs/env": "^0.75.886",
-    "@stacksjs/path": "^0.75.886",
-    "@stacksjs/stx": "0.2.1077",
-    "@stacksjs/ts-cloud": "^0.17.0",
+    "@stacksjs/actions": "^0.75.892",
+    "@stacksjs/env": "^0.75.892",
+    "@stacksjs/path": "^0.75.892",
+    "@stacksjs/stx": "0.2.1089",
+    "@stacksjs/ts-cloud": "^0.17.13",
     "@stacksjs/ts-svg": "^0.1.8",
     "@ts-charts/plot": "^0.3.0",
-    "stacks": "^0.75.886",
+    "stacks": "^0.75.892",
     "ts-audio": "^0.3.0",
     "ts-images": "^0.3.0",
-    "ts-maps": "^0.7.3",
+    "ts-maps": "^0.7.5",
     "ts-videos": "^0.6.0"
   },
   "workspaces": [
@@ -99,10 +99,10 @@
     "commit-msg": "bun x gitlint --edit \"$1\""
   },
   "devDependencies": {
-    "@actions/expressions": "0.3.61",
-    "@stacksjs/components": "0.2.1077",
-    "better-dx": "^0.2.42",
-    "bun-plugin-stx": "0.2.1077"
+    "@actions/expressions": "0.3.62",
+    "@stacksjs/components": "0.2.1089",
+    "better-dx": "^0.2.47",
+    "bun-plugin-stx": "0.2.1089"
   },
   "overrides": {
     "ts-images": "0.3.0",
